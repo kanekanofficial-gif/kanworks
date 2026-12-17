@@ -30,6 +30,7 @@
 - Start Command: `npm start`
 - Environment: `DATABASE_URL` — Internal Database URL существующей базы Render `kanworks-db`.
 - Environment: `SESSION_SECRET` — случайная строка не короче 32 символов (Render Generate).
+- Environment: `ADMIN_SETUP_KEY` — отдельный случайный секрет для однократной первоначальной настройки администратора.
 - Environment: `PUBLIC_BASE_URL=https://kanworks.ru`
 - Environment: `TELEGRAM_USERNAME=KANEKANKAN`
 - Environment: `NODE_ENV=production`
@@ -45,6 +46,8 @@
 Если ответ содержит `{"setupRequired":true}`, отправьте один раз:
 
 `POST /api/admin/setup`
+
+Передайте также заголовок `X-Admin-Setup-Key` со значением переменной `ADMIN_SETUP_KEY`. Это не позволяет постороннему посетителю перехватить первую регистрацию администратора.
 
 JSON body:
 
