@@ -14,6 +14,7 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const databaseUrl = process.env.DATABASE_URL;
 const sessionSecret = process.env.SESSION_SECRET;
+const adminSetupKey = process.env.ADMIN_SETUP_KEY;
 
 if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 if (!sessionSecret || sessionSecret.length < 32) {
@@ -119,6 +120,13 @@ app.get("/api/admin/setup-status", asyncRoute(async (_req, res) => {
 }));
 
 app.post("/api/admin/setup", authLimiter, asyncRoute(async (req, res) => {
+  const providedSetupKey = req.get("x-admin-setup-key");
+  if (!adminSetupKey || typeof providedSetupKey !== "string" ||
+      providedSetupKey.length !== adminSetupKey.length ||
+      !crypto.timingSafeEqual(Buffer.from(providedSetupKey), Buffer.from(adminSetupKey))) {
+    return res.status(403).json({ error: "Первоначальная настройка недоступна без ключа владельца." });
+  }
+
   const password = req.body?.password;
   if (typeof password !== "string" || password.length < 12 || password.length > 200) {
     return res.status(400).json({ error: "Пароль должен содержать от 12 до 200 символов." });
@@ -315,6 +323,7 @@ app.get("/api/admin/orders", requireAdmin, asyncRoute(async (req, res) => {
 }));
 
 app.patch("/api/admin/orders/:id/status", requireAdmin, asyncRoute(async (req, res) => {
+  if (!/^\\d+$/.test(req.params.id)) return res.status(400).json({ error: "Некорректный номер заказа." });
   const allowedStatuses = new Set(["new", "in_progress", "waiting_payment", "completed", "cancelled"]);
   const status = req.body?.status;
   if (!allowedStatuses.has(status)) {
