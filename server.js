@@ -239,6 +239,12 @@ app.post("/api/admin/services", requireAdmin, asyncRoute(async (req, res) => {
   if (priceRub !== null && (!Number.isSafeInteger(priceRub) || priceRub < 0)) {
     return res.status(400).json({ error: "Цена должна быть целым числом в рублях или null." });
   }
+  if (typeof isActive !== "boolean") {
+    return res.status(400).json({ error: "isActive должен быть логическим значением." });
+  }
+  if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000) {
+    return res.status(400).json({ error: "sortOrder должен быть целым числом от 0 до 10000." });
+  }
 
   const result = await pool.query(
     `INSERT INTO services (slug, name, description, price_rub, is_active, sort_order)
@@ -251,7 +257,7 @@ app.post("/api/admin/services", requireAdmin, asyncRoute(async (req, res) => {
        sort_order = EXCLUDED.sort_order,
        updated_at = NOW()
      RETURNING id, slug, name, description, price_rub, is_active, sort_order`,
-    [slug, name.trim(), description.trim(), priceRub, Boolean(isActive), Number.isInteger(sortOrder) ? sortOrder : 0]
+    [slug, name.trim(), description.trim(), priceRub, isActive, sortOrder]
   );
 
   res.status(200).json({ service: result.rows[0] });
