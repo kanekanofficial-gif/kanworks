@@ -329,7 +329,7 @@ app.get("/api/admin/orders", requireAdmin, asyncRoute(async (req, res) => {
 }));
 
 app.patch("/api/admin/orders/:id/status", requireAdmin, asyncRoute(async (req, res) => {
-  if (!/^\\d+$/.test(req.params.id)) return res.status(400).json({ error: "Некорректный номер заказа." });
+  if (!/^[0-9]+$/.test(req.params.id)) return res.status(400).json({ error: "Некорректный номер заказа." });
   const allowedStatuses = new Set(["new", "in_progress", "waiting_payment", "completed", "cancelled"]);
   const status = req.body?.status;
   if (!allowedStatuses.has(status)) {
