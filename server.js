@@ -107,7 +107,7 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
       ? body.modelFormats.filter((format) => allowedFormats.has(format)).slice(0, 7)
       : [];
     const is3d = service === "3D-модель на сайте";
-    const code = randomBytes(9).toString("base64url");
+    const code = randomBytes(16).toString("base64url");
     const result = await pool.query(`
       INSERT INTO orders
       (code, service, customer_name, telegram, details, references_text, deadline,
@@ -132,7 +132,7 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
 
 app.get("/api/orders/:code", databaseRequired, async (req, res) => {
   const code = text(req.params.code, 24);
-  if (!/^[A-Za-z0-9_-]{10,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
+  if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
   try {
     const { rows } = await pool.query(`
       SELECT code, service, customer_name, telegram, details, references_text,
