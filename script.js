@@ -115,7 +115,7 @@ form?.addEventListener("submit", async (event) => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Не удалось сохранить заявку");
     const orderUrl = result.url;
-    const message = `Привет! Хочу оставить заявку на KANWORKS.\\n${orderUrl}`;
+    const message = `Привет! Хочу оставить заявку на KANWORKS.\n${orderUrl}`;
     const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
     if (telegramWindow) telegramWindow.location.href = telegramUrl;
     else window.location.href = telegramUrl;
