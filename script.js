@@ -65,7 +65,7 @@ function renderServiceChoices() {
       <span class="checkout-check" aria-hidden="true">${active ? "✓" : "+"}</span>
     </button>`;
   }).join("");
-  counter.textContent = `${selectedServices.size} ${selectedServices.size === 1 ? "выбрано" : "выбрано"}`;
+  counter.textContent = `Выбрано: ${selectedServices.size}`;
 }
 
 function renderServiceDetails() {
