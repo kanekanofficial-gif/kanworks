@@ -9,7 +9,6 @@
 - `order.html`, `order.js` — публичная страница заявки по уникальному секретному коду.
 - `admin.html`, `admin.js` — закрытая паролем панель заявок.
 - `order-pages.css` — оформление страниц заявки и админки.
-- `_redirects` — маршруты страниц для Render Static Site.
 
 ## Архитектура размещения
 
@@ -17,21 +16,29 @@
 - Web Service: Node.js, команда сборки `npm install`, запуск `npm start`, health check `/healthz`.
 - PostgreSQL: Neon, база `kanworks`.
 
+## Важная настройка Static Site
+
+В Render Dashboard у существующего Static Site `kanworks` после слияния PR нужно добавить два правила в Settings → Redirects/Rewrites (тип **Rewrite**, не Redirect):
+
+1. Source `/admin` → Destination `/admin.html`.
+2. Source `/order/*` → Destination `/order.html`.
+
+Это нужно, чтобы красивые URL админки и заявки открывали соответствующие HTML-файлы, не меняя адрес в браузере. Render не читает файл `_redirects` из корня проекта для этих правил — они задаются через Dashboard или Blueprint.
+
 ## Переменные окружения API (Render Web Service)
 
-Установить в настройках сервиса `kanworks-api`:
+В сервисе `kanworks-api` уже настроены секретные переменные:
 
-- `DATABASE_URL` — pooled connection string базы Neon `kanworks`, роль `kanworks_app` (не публиковать).
-- `ADMIN_PASSWORD` — отдельный длинный пароль для входа в `/admin.html` (не публиковать).
-- `NODE_ENV=production`.
+- `DATABASE_URL` — pooled connection string Neon, роль приложения `kanworks_app`.
+- `ADMIN_PASSWORD` — отдельный длинный пароль для входа в админ-панель.
 
 Не хранить реальные значения в репозитории и не отправлять их в клиентский код.
 
 ## Заявки
 
-Форма отправляет поля на `POST /api/orders`. API сохраняет заявку в PostgreSQL и возвращает ссылку `https://kanworks.ru/order/<code>`. В Telegram открывается только короткое приветствие и эта ссылка; подробности заявки остаются на странице заказа.
+Форма отправляет поля на `POST /api/orders`. API сохраняет заявку в PostgreSQL и возвращает ссылку `https://kanworks.ru/order/<code>`. В Telegram уходит только короткое приветствие и эта ссылка; подробности заявки остаются на странице заказа.
 
-Страница `/order/<code>` показывает сохранённые сведения и статус. Список заявок доступен в `/admin.html`; пароль передаётся только API по HTTPS. Статусы и согласованную стоимость можно менять из панели.
+Страница заявки показывает сохранённые сведения и статус. Список заявок доступен в `/admin`; пароль передаётся API по HTTPS. Статусы и согласованную стоимость можно менять из панели.
 
 ## 3D-модели
 
