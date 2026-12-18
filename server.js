@@ -81,28 +81,7 @@ function requireAdmin(req, res, next) {
 
 async function initializeDatabase() {
   if (!pool) return;
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS orders (
-      id BIGSERIAL PRIMARY KEY,
-      code VARCHAR(24) UNIQUE NOT NULL,
-      service VARCHAR(80) NOT NULL,
-      customer_name VARCHAR(80) NOT NULL,
-      telegram VARCHAR(64) NOT NULL,
-      details TEXT NOT NULL,
-      references_text TEXT NOT NULL DEFAULT '',
-      deadline VARCHAR(160) NOT NULL DEFAULT '',
-      model_ready VARCHAR(100) NOT NULL DEFAULT '',
-      model_formats JSONB NOT NULL DEFAULT '[]'::jsonb,
-      model_url TEXT NOT NULL DEFAULT '',
-      model_behavior TEXT NOT NULL DEFAULT '',
-      price_label VARCHAR(160) NOT NULL DEFAULT 'Стоимость определяется после оценки',
-      payment_label VARCHAR(80) NOT NULL DEFAULT 'Оплата переводом',
-      status VARCHAR(40) NOT NULL DEFAULT 'Новая',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE INDEX IF NOT EXISTS orders_created_at_idx ON orders (created_at DESC);
-  `);
+  await pool.query("SELECT 1");
 }
 
 app.get("/healthz", async (_req, res) => {
