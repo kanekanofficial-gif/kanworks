@@ -130,3 +130,40 @@ body.dialog-open{overflow:hidden}
 .transition-caption,.footer,.back-top{
   font-family:var(--font-mono);
 }
+
+/* Animated close controls */
+.cross-control{position:relative;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(180deg,#ffffff12,#ffffff04 55%,#0004);box-shadow:0 12px 30px #0005,inset 0 1px #ffffff20;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}
+.cross-control:hover{transform:translateY(-2px);border-color:#ffffff45;box-shadow:0 16px 34px #0007,inset 0 1px #ffffff2b}
+.cross-control:active{transform:scale(.96)}
+.cross-control svg{width:25px;height:25px;overflow:visible}
+.cross-control .cross-line{stroke:#e4e8ed;stroke-width:2.7;stroke-linecap:round;transform-origin:center;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s}
+.cross-control .cross-dot{fill:#e4e8ed;opacity:0;transform:scale(.1);transform-origin:center;filter:drop-shadow(0 0 5px #dfe5ec88);transition:opacity .28s,transform .5s cubic-bezier(.22,1.6,.36,1) .1s}
+.cross-control.is-folded .cross-line{transform:scale(.06);opacity:0}
+.cross-control.is-folded .cross-dot{opacity:1;transform:scale(1)}
+.press-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 0 #dce4f059}
+.press-ring.go{animation:kw-cross-press .55s ease-out}
+@keyframes kw-cross-press{0%{opacity:.8;box-shadow:0 0 0 0 #dce4f059}100%{opacity:0;box-shadow:0 0 0 26px #dce4f000}}
+.menu-toggle{display:none}
+.dialog-close{position:absolute;top:20px;right:22px;z-index:2}
+.dialog-close svg{width:24px;height:24px}
+@media(max-width:800px){.menu-toggle{display:grid}.nav{display:none}.nav.is-open{display:flex}}
+body{font-family:"DM Sans","Manrope",Arial,sans-serif}
+.hero h1,.intro h2,.section-heading h2,.contact h2,.dialog-shell h2,.service-card h3,.process-item h3{font-family:"Space Grotesk","Manrope",Arial,sans-serif}
+.eyebrow,.section-kicker,.hero-bottom,.art-label,.art-index,.statement-caption,.process-number,.service-top,.service-tags span,.checkout-section-head>span,.transition-caption,.footer,.back-top{font-family:"DM Mono",monospace}
+.intro-content{grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);gap:clamp(32px,6vw,78px);align-items:end}
+.intro-content h2{max-width:720px;text-wrap:balance}.intro-content p{max-width:390px}
+.service-icon svg,.checkout-service-icon svg{width:22px;height:22px;display:block}
+.submit-transition{z-index:2000}
+.submit-transition .transition-drop{width:clamp(138px,22vw,188px);height:auto;aspect-ratio:1;transform:scale(.22) rotate(-28deg);transition:transform .72s cubic-bezier(.16,1.25,.3,1)}
+.submit-transition.is-active .transition-drop{transform:scale(1) rotate(0)}
+.submit-transition .transition-symbol{width:100%;height:100%;overflow:visible}
+.submit-transition .drop-body-group{transform-origin:center;opacity:1}
+.submit-transition .drop-shape{fill:url(#kw-drop-metal) #111;stroke:#ffffff70;stroke-width:1.5;animation:none!important;transform:none!important;opacity:1!important}
+.submit-transition .drop-refraction{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:5;stroke-linecap:round;filter:blur(3px)}
+.submit-transition .drop-spec{pointer-events:none}
+.submit-transition .drop-shadow{fill:#000;opacity:.24;filter:blur(8px)}
+.submit-transition .drop-check{fill:none;stroke:#f4f4f1;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:190;stroke-dashoffset:190;opacity:0!important}
+.submit-transition.is-success .drop-check{opacity:1!important;stroke-dashoffset:0}
+.submit-transition .transition-caption{font-family:"DM Mono",monospace;letter-spacing:.16em}
+@media(max-width:560px){.dialog-close{top:16px;right:16px}.intro-content{grid-template-columns:1fr;gap:22px}.intro-content p{max-width:500px}}
+@media(prefers-reduced-motion:reduce){.cross-control,.cross-control *,.press-ring{animation:none!important;transition:none!important}.submit-transition .transition-drop{transform:none!important}}
