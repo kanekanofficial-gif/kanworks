@@ -95,7 +95,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
         float wave = kwWave(position);
         float d = distance(position.xy, uPointer.xy);
         float cursor = exp(-d*d/1450.0) * uPointerOn;
-        transformed += normal * (wave*1.35 + cursor*7.0);
+        transformed += objectNormal * (wave*1.35 + cursor*7.0);
         transformed.z += cursor*2.2;`);
     };
     const logo = new THREE.Mesh(geometry, material);
