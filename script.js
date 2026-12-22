@@ -45,6 +45,11 @@ const serviceDetails = document.querySelector("#service-details");
 const counter = document.querySelector("#checkout-counter");
 const statusLine = document.querySelector("#checkout-status");
 const submitButton = form?.querySelector('[type="submit"]');
+const transitionLayer = document.querySelector("#submit-transition");
+const transitionCaption = transitionLayer?.querySelector(".transition-caption");
+function showSubmitTransition(){transitionLayer?.classList.remove("is-success");if(transitionCaption)transitionCaption.textContent="СОХРАНЯЕМ ЗАЯВКУ";transitionLayer?.classList.add("is-active");}
+function finishSubmitTransition(){transitionLayer?.classList.add("is-success");if(transitionCaption)transitionCaption.textContent="ЗАЯВКА СОХРАНЕНА";}
+function hideSubmitTransition(){transitionLayer?.classList.remove("is-active","is-success");}
 
 const services = [
   { name: "Сайты", number: "01", icon: "↗", description: "Лендинг, сайт компании, портфолио или многостраничный проект." },
@@ -183,7 +188,9 @@ form?.addEventListener("submit", async (event) => {
   };
 
   submitButton.disabled = true;
-  submitButton.innerHTML = '<span class="checkout-spinner" aria-hidden="true"></span> Сохраняем заявку…';
+  submitButton.dataset.originalLabel = submitButton.innerHTML;
+  submitButton.innerHTML = '<span class="submit-button-label">Отправляем</span>';
+  showSubmitTransition();
   statusLine.textContent = "Сохраняем все выбранные направления в одну заявку. Это может занять несколько секунд при первом подключении сервера.";
   try {
     const response = await fetch(`${API_BASE}/api/orders`, {
@@ -196,10 +203,12 @@ form?.addEventListener("submit", async (event) => {
     const message = `Привет! Хочу оставить заявку на KANWORKS.\n${result.url}`;
     const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
     statusLine.textContent = "Заявка сохранена. Открываем Telegram…";
-    window.location.assign(telegramUrl);
+    finishSubmitTransition();
+    window.setTimeout(() => window.location.assign(telegramUrl), 850);
   } catch (error) {
+    hideSubmitTransition();
     statusLine.textContent = error.message || "Не удалось отправить заявку. Попробуйте ещё раз.";
     submitButton.disabled = false;
-    submitButton.innerHTML = 'Отправить заявку <span>↗</span>';
+    submitButton.innerHTML = submitButton.dataset.originalLabel || 'Отправить заявку <span>↗</span>';
   }
 });
