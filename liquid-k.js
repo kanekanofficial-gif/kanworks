@@ -150,7 +150,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
       const t=clock.getElapsedTime();
       uniforms.uTime.value=t;
       uniforms.uPointer.value.set(px,py,0);
-      uniforms.uPointerOn.value += ((pointerActive&&!reduced)?1:0-uniforms.uPointerOn.value)*.08;
+      uniforms.uPointerOn.value += (((pointerActive&&!reduced)?1:0)-uniforms.uPointerOn.value)*.08;
       logo.rotation.y=reduced?-.08:Math.sin(t*.36)*.075+(pointerActive?px*.0008:0);
       logo.rotation.z=reduced?0:Math.sin(t*.23)*.018;
       logo.position.x=reduced?0:Math.sin(t*.31)*2.2;
