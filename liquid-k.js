@@ -130,7 +130,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
       mesh.position.set(4,-83,8.5+i*.1);
       mesh.scale.setScalar(.2);
       scene.add(mesh);
-      return {mesh,age:1};
+      return {mesh,age:i===0?0:0.55};
     });
 
     const raycaster = new THREE.Raycaster();
@@ -203,7 +203,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
       disposed=true;cancelAnimationFrame(frame);observer?.disconnect();
       renderer.domElement.removeEventListener("pointermove",onPointer);
       renderer.domElement.removeEventListener("pointerleave",onLeave);
-      geometry.dispose();material.dispose();dropMaterial.dispose();renderer.dispose();
+      geometry.dispose();dropGeometry.dispose();ripples.forEach(r=>{r.mesh.geometry.dispose();r.mesh.material.dispose();});material.dispose();dropMaterial.dispose();renderer.dispose();
     },{once:true});
   } catch(error) {
     console.warn("KANWORKS liquid K fallback:",error);
