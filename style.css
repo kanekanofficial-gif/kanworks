@@ -92,3 +92,7 @@ body.dialog-open{overflow:hidden}
 .submit-transition.is-success .drop-check{opacity:1!important;animation:none!important;stroke-dasharray:70;stroke-dashoffset:70}
 
 .submit-transition .drop-check{stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+
+.kw-o-slot{display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:-.015em}
+.kw-o-slot svg{display:block;width:.72em;height:.72em;overflow:visible}
+.kw-o-slot path{fill-rule:evenodd}
