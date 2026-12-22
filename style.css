@@ -96,3 +96,27 @@ body.dialog-open{overflow:hidden}
 .kw-o-slot{display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:-.015em}
 .kw-o-slot svg{display:block;width:.72em;height:.72em;overflow:visible}
 .kw-o-slot path{fill-rule:evenodd}
+
+/* Smooth, restrained motion across the existing layout */
+.service-card,.process-item,.faq-item,.checkout-service,.service-detail-card,.order-dialog,.contact-inner,.button,.nav a{
+  transition-timing-function:cubic-bezier(.22,1,.36,1);
+}
+.service-card,.process-item,.faq-item,.checkout-service,.service-detail-card{
+  will-change:transform;
+}
+.service-card{transition:background .45s cubic-bezier(.22,1,.36,1),border-color .45s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s cubic-bezier(.22,1,.36,1)}
+.service-card:hover{transform:translateY(-6px);box-shadow:0 18px 48px #0005}
+.process-item{transition:padding .45s cubic-bezier(.22,1,.36,1),background .4s ease}
+.faq-item summary{transition:color .3s ease,padding .4s cubic-bezier(.22,1,.36,1)}
+.checkout-service,.service-detail-card{transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .35s ease,background .35s ease,box-shadow .45s ease}
+.checkout-service:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0004}
+.service-detail-card{animation:kw-card-in .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes kw-card-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.order-dialog[open]{animation:kw-dialog-in .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes kw-dialog-in{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.transition-drop{width:148px;height:148px;filter:drop-shadow(0 20px 35px #0008)}
+.drop-shape{fill:url(#kw-drop-metal,#f4f4f1);stroke:#fff8;stroke-width:1.2}
+.drop-check{stroke:#111;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.submit-transition.is-active .transition-caption{opacity:.78}
+@media(max-width:560px){.transition-drop{width:124px;height:124px}}
+@media(prefers-reduced-motion:reduce){.service-card,.process-item,.faq-item summary,.checkout-service,.service-detail-card,.order-dialog{animation:none!important;transition:none!important}}
