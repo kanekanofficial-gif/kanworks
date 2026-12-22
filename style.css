@@ -167,3 +167,7 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 .submit-transition .transition-caption{font-family:"DM Mono",monospace;letter-spacing:.16em}
 @media(max-width:560px){.dialog-close{top:16px;right:16px}.intro-content{grid-template-columns:1fr;gap:22px}.intro-content p{max-width:500px}}
 @media(prefers-reduced-motion:reduce){.cross-control,.cross-control *,.press-ring{animation:none!important;transition:none!important}.submit-transition .transition-drop{transform:none!important}}
+
+.menu-toggle .press-ring{width:auto;height:auto;background:transparent;transform:none!important;transition:none}
+.menu-toggle[aria-expanded="true"] .press-ring{transform:none!important}
+.submit-transition.is-checking .drop-check{opacity:1!important}
