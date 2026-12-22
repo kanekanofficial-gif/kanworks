@@ -47,9 +47,9 @@ const statusLine = document.querySelector("#checkout-status");
 const submitButton = form?.querySelector('[type="submit"]');
 const transitionLayer = document.querySelector("#submit-transition");
 const transitionCaption = transitionLayer?.querySelector(".transition-caption");
-function showSubmitTransition(){transitionLayer?.classList.remove("is-success");if(transitionCaption)transitionCaption.textContent="СОХРАНЯЕМ ЗАЯВКУ";transitionLayer?.classList.add("is-active");}
-function finishSubmitTransition(){transitionLayer?.classList.add("is-success");if(transitionCaption)transitionCaption.textContent="ЗАЯВКА СОХРАНЕНА";}
-function hideSubmitTransition(){transitionLayer?.classList.remove("is-active","is-success");}
+function showSubmitTransition(){if(transitionCaption)transitionCaption.textContent="СОХРАНЯЕМ ЗАЯВКУ";window.KanworksDrop?.start();transitionLayer?.classList.add("is-active");}
+function finishSubmitTransition(){if(transitionCaption)transitionCaption.textContent="ЗАЯВКА СОХРАНЕНА";window.KanworksDrop?.success();transitionLayer?.classList.add("is-success");}
+function hideSubmitTransition(){window.KanworksDrop?.fail();transitionLayer?.classList.remove("is-active","is-success");}
 
 const services = [
   { name: "Сайты", number: "01", icon: "↗", description: "Лендинг, сайт компании, портфолио или многостраничный проект." },
