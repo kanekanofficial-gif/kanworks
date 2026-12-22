@@ -93,7 +93,39 @@
     </section>
   </main>
 
-  <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-title"><div class="dialog-shell"><button class="dialog-close" type="button" aria-label="Закрыть окно">×</button><div class="section-kicker">ЗАЯВКА / KANWORKS</div><h2 id="order-title">Расскажите<br>о <span class="muted">проекте.</span></h2><p class="dialog-intro">Заполните несколько полей. После отправки откроется Telegram с подготовленным сообщением.</p><form id="order-form"><label>Направление<input id="order-service" name="service" readonly required></label><div class="form-row"><label>Как к вам обращаться<input name="name" autocomplete="name" placeholder="Ваше имя" required maxlength="80"></label><label>Ваш Telegram<input name="telegram" placeholder="@username" required maxlength="64"></label></div><label>Что нужно сделать?<textarea name="details" rows="4" placeholder="Опишите идею, нужные функции и важные детали..." required minlength="10" maxlength="3000"></textarea></label><label>Ссылки или примеры <span class="optional">(необязательно)</span><input name="references" placeholder="Ссылки на примеры, сайт или файлы"></label><label>Желаемые сроки <span class="optional">(необязательно)</span><input name="deadline" placeholder="Например, к концу месяца"></label><div class="price-note"><strong>Стоимость:</strong> определяется после оценки задачи.<br><strong>Оплата:</strong> переводом.</div><section class="model-fields" id="model-fields" hidden><div class="model-fields-title">Параметры 3D-модели</div><label>Есть ли уже готовая модель?<select name="model_ready"><option value="Есть готовая модель">Да, модель готова</option><option value="Нужна помощь с подготовкой модели">Есть модель, но нужна подготовка</option><option value="Модели пока нет">Нет, модели пока нет</option></select></label><label>Формат файла <span class="optional">(можно выбрать несколько)</span><select name="model_formats" multiple size="6"><option value="GLB">GLB</option><option value="glTF">glTF</option><option value="FBX">FBX</option><option value="OBJ">OBJ (+ MTL при наличии)</option><option value="STL">STL</option><option value="PLY">PLY</option><option value="3MF">3MF</option></select><span class="field-help">Поддерживаемые форматы через загрузчики Three.js. Для веба предпочтительны GLB / glTF. FBX, OBJ, STL, PLY и 3MF могут потребовать конвертации или отдельной настройки материалов.</span></label><label>Ссылка на файл модели <span class="optional">(необязательно)</span><input name="model_url" type="url" placeholder="Ссылка на Google Drive, Dropbox и т. п."></label><label>Что должна делать модель?<textarea name="model_behavior" rows="3" maxlength="2000" placeholder="Например: вращение мышью, приближение, смена цвета, переключение деталей, запуск анимации по нажатию..."></textarea></label></section><button class="button button-light dialog-submit" type="submit">Продолжить в Telegram <span>↗</span></button><p class="form-hint">После сохранения заявки откроется Telegram. В сообщении будет только ссылка на неё — описание и контакты останутся на странице заказа.</p></form></div></dialog>
+  <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-title">
+  <div class="dialog-shell">
+    <button class="dialog-close" type="button" aria-label="Закрыть окно">×</button>
+    <div class="checkout-header">
+      <div class="section-kicker">ЗАЯВКА / KANWORKS</div>
+      <h2 id="order-title">Соберём<br><span class="muted">ваш проект.</span></h2>
+      <p class="dialog-intro">Можно выбрать сразу несколько направлений. Для каждого будет отдельное описание, а заявка останется одна.</p>
+    </div>
+    <form id="order-form">
+      <section class="checkout-section">
+        <div class="checkout-section-head"><span>01</span><h3>Что нужно сделать?</h3><span class="checkout-counter" id="checkout-counter">0 выбрано</span></div>
+        <div class="checkout-service-grid" id="checkout-service-grid"></div>
+      </section>
+      <section class="checkout-section">
+        <div class="checkout-section-head"><span>02</span><h3>Контактные данные</h3></div>
+        <div class="form-row">
+          <label>Как к вам обращаться<input name="name" autocomplete="name" placeholder="Ваше имя" required maxlength="80"></label>
+          <label>Ваш Telegram<input name="telegram" placeholder="@username" autocomplete="username" required maxlength="64"></label>
+        </div>
+        <label>Желаемые сроки <span class="optional">(необязательно)</span><input name="deadline" placeholder="Например, к концу месяца" maxlength="160"></label>
+      </section>
+      <section class="checkout-section">
+        <div class="checkout-section-head"><span>03</span><h3>Детали по каждому направлению</h3></div>
+        <div id="service-details" class="service-details-empty">Сначала выберите одно или несколько направлений выше.</div>
+      </section>
+      <div class="checkout-bottom">
+        <div class="price-note"><strong>Стоимость:</strong> определяется после оценки всего объёма работ.<br><strong>Оплата:</strong> переводом после согласования.</div>
+        <button class="button button-light dialog-submit" type="submit">Отправить заявку <span>↗</span></button>
+        <p class="form-hint" id="checkout-status" role="status">После сохранения откроется Telegram с коротким сообщением и ссылкой на заявку. Подробности останутся на защищённой странице.</p>
+      </div>
+    </form>
+  </div>
+</dialog>
 
   <footer class="footer section-wrap"><a class="brand" href="#top"><span class="brand-mark">K</span><span>KAN<span class="brand-light">WORKS</span></span></a><span>Разработка цифровых решений</span><span>© <span id="year">2026</span> KANWORKS</span><a href="#top" class="back-top">НАВЕРХ ↑</a></footer>
 </body>

@@ -1,3 +1,30 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101010"><title>Заявка — KANWORKS</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/order-pages.css"><script src="/order.js" defer></script></head>
-<body><main class="private-page"><a class="brand" href="/"><span class="brand-mark">K</span><span>KAN<span class="brand-light">WORKS</span></span></a><section class="private-panel"><div class="section-kicker">ЗАЯВКА / KANWORKS</div><h1>Детали <span class="muted">заказа.</span></h1><div id="order-content" class="private-content"><p>Загружаем заявку…</p></div></section><a class="back-home" href="/">← На главную</a></main></body></html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010"><meta name="robots" content="noindex,nofollow">
+  <title>Заявка — KANWORKS</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/order-pages.css">
+  <script src="/order.js" defer></script>
+</head>
+<body>
+  <main class="private-page order-page">
+    <a class="brand" href="/"><span class="brand-mark">K</span><span>KAN<span class="brand-light">WORKS</span></span></a>
+    <section class="private-panel">
+      <div class="section-kicker">ЗАЯВКА / KANWORKS</div>
+      <h1>Детали <span class="muted">заказа.</span></h1>
+      <div id="order-content" class="private-content">
+        <form id="order-access-form" class="order-access-form">
+          <p>Страница защищена паролем. Введите пароль доступа, чтобы посмотреть детали заявки.</p>
+          <label for="order-access-password">Пароль доступа</label>
+          <input id="order-access-password" type="password" autocomplete="current-password" required>
+          <button class="button button-light" type="submit">Открыть заявку <span>↗</span></button>
+          <p id="order-access-message" class="form-hint" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <a class="back-home" href="/">← На главную</a>
+  </main>
+</body>
+</html>
