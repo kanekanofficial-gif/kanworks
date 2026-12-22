@@ -88,3 +88,5 @@ body.dialog-open{overflow:hidden}
 @media(max-width:800px){.liquid-k-mount{inset:35px 15px 28px}.hero-art{pointer-events:none}.liquid-k-canvas{pointer-events:none}}
 @media(max-width:560px){.liquid-k-mount{inset:45px 18px 35px}}
 @media(prefers-reduced-motion:reduce){.kw-letter{will-change:auto}.liquid-k-mount{pointer-events:none}}
+
+.submit-transition.is-success .drop-check{opacity:1!important;animation:none!important;stroke-dasharray:70;stroke-dashoffset:70}
