@@ -73,7 +73,7 @@ body.dialog-open{overflow:hidden}
 .liquid-k-mount{position:absolute;inset:26px 18px 22px;z-index:3;display:grid;place-items:center;pointer-events:auto;touch-action:pan-y}
 .liquid-k-canvas{display:block;width:100%;height:100%;outline:none}
 .liquid-k-fallback{z-index:1;transition:opacity .4s ease}
-.liquid-k-mount:not(.is-fallback)+.liquid-k-fallback{opacity:0;pointer-events:none}
+.liquid-k-mount.is-ready+.liquid-k-fallback{opacity:0;pointer-events:none}
 .liquid-k-mount.is-fallback+.liquid-k-fallback{opacity:1}
 .art-label,.art-index{z-index:4;pointer-events:none}
 .kw-letter{display:inline-block;white-space:pre;will-change:transform;transform-origin:50% 55%;backface-visibility:hidden}
