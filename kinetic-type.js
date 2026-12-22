@@ -5,6 +5,7 @@
   if (!targets.length || reduce) return;
   const chars = [];
   const headings = [];
+  const morphs = [];
   let mx=0,my=0,lastMove=0,scrollY=window.scrollY,scrollVelocity=0,raf=0,running=false,lastT=0;
   const cfg={radius:155,pull:.13,max:10,tilt:7,spring:.105,damp:.79,couple:.045,parallax:.026,maxParallax:17};
   function wrapTextNodes(node){
@@ -35,7 +36,11 @@
     });
     headings.push({el,oy:0,vy:0,pageY:0});
   });
+  function ring(points){let s="M"+points[0][0].toFixed(2)+" "+points[0][1].toFixed(2);for(let i=0;i<points.length;i++){const p0=points[(i-1+points.length)%points.length],p1=points[i],p2=points[(i+1)%points.length],p3=points[(i+2)%points.length];s+="C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(2)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(2)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(2)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(2)+" "+p2[0].toFixed(2)+" "+p2[1].toFixed(2);}return s+"Z";}
+  function oPath(amp,phase){const outer=[],inner=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2,mo=1+amp*Math.sin(2*a+phase),mi=1+amp*Math.sin(2*a+phase+.9);outer.push([50+40*mo*Math.cos(a),50+40*mo*Math.sin(a)]);inner.push([50+21*mi*Math.cos(a),50+21*mi*Math.sin(a)]);}return ring(outer)+" "+ring(inner);}
+  document.querySelectorAll(".kw-o-slot").forEach(el=>{const path=el.querySelector("path");if(!path)return;path.setAttribute("d",oPath(0,0));morphs.push({el,path,amp:0,v:0,phase:0,px:0,py:0});});
   function measure(){
+    morphs.forEach(m=>{const r=m.el.getBoundingClientRect();m.px=r.left+scrollX+r.width/2;m.py=r.top+scrollY+r.height/2;});
     chars.forEach(c=>{const r=c.el.getBoundingClientRect();c.px=r.left+scrollX+r.width/2;c.py=r.top+scrollY+r.height/2;});
     headings.forEach(h=>{const r=h.el.getBoundingClientRect();h.pageY=r.top+scrollY+r.height/2;});
   }
@@ -54,6 +59,7 @@
       h.el.style.setProperty("--kw-heading-y",h.oy.toFixed(2)+"px");
       if(Math.abs(h.vy)+Math.abs(h.oy)>.015)active=true;
     });
+    morphs.forEach(m=>{let force=0;if(!idle){const dx=mx-m.px,dy=my-(m.py-sy),dist=Math.hypot(dx,dy);if(dist<cfg.radius){const f=1-dist/cfg.radius;force=f*f*(3-2*f);}}m.v+=(force*.07-m.amp)*.10*dt;m.v*=.86;m.amp+=m.v*dt;m.phase+=dt*.09;if(Math.abs(m.amp)>.0015||Math.abs(m.v)>.0008){m.path.setAttribute("d",oPath(m.amp,m.phase*3.1));active=true;}});
     chars.forEach(c=>{
       let tx=0,ty=0,tr=0;
       if(!idle){
