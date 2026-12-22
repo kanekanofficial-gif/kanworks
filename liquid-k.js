@@ -109,13 +109,29 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
     const front = new THREE.DirectionalLight(0xffffff, 2.2);
     front.position.set(0, 0, 220); scene.add(front);
 
-    const dropMaterial = new THREE.MeshPhysicalMaterial({color:0xe4e4df,metalness:1,roughness:.12,clearcoat:1,envMapIntensity:1.8});
+    const dropMaterial = new THREE.MeshPhysicalMaterial({color:0xe4e4df,metalness:1,roughness:.085,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:2});
+    const dropGeometry = new THREE.SphereGeometry(1,24,18);
     const drops = [];
-    for(let i=0;i<3;i++){
-      const mesh=new THREE.Mesh(new THREE.SphereGeometry(3.2+i*.55,20,16),dropMaterial);
-      mesh.position.set([-55,5,50][i],[18,-55,48][i],9);
-      scene.add(mesh); drops.push({mesh,base:mesh.position.clone(),phase:i*2.2});
-    }
+    const dripAnchors = [
+      {x:-29,y:28,size:3.0,speed:.52,phase:0.2},
+      {x:42,y:7,size:2.5,speed:.68,phase:1.9},
+      {x:5,y:-31,size:2.8,speed:.58,phase:3.7}
+    ];
+    dripAnchors.forEach((a)=>{
+      const mesh=new THREE.Mesh(dropGeometry,dropMaterial);
+      mesh.scale.set(a.size,a.size*1.35,a.size);
+      mesh.position.set(a.x,a.y,13);
+      scene.add(mesh);
+      drops.push({mesh,anchor:a,vy:0,travel:0});
+    });
+    const rippleMaterial = new THREE.MeshBasicMaterial({color:0xe7e7e2,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    const ripples = [0,1].map((i)=>{
+      const mesh=new THREE.Mesh(new THREE.RingGeometry(2.2,2.8,48),rippleMaterial.clone());
+      mesh.position.set(4,-83,8.5+i*.1);
+      mesh.scale.setScalar(.2);
+      scene.add(mesh);
+      return {mesh,age:1};
+    });
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -154,11 +170,25 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
       logo.rotation.y=reduced?-.08:Math.sin(t*.36)*.075+(pointerActive?px*.0008:0);
       logo.rotation.z=reduced?0:Math.sin(t*.23)*.018;
       logo.position.x=reduced?0:Math.sin(t*.31)*2.2;
-      drops.forEach(d=>{
-        const bob=reduced?0:Math.sin(t*1.1+d.phase)*3.2;
-        d.mesh.position.set(d.base.x+Math.sin(t*.45+d.phase)*2,d.base.y+bob,d.base.z);
-        d.mesh.scale.set(1+Math.sin(t*1.5+d.phase)*.08,1-Math.sin(t*1.5+d.phase)*.08,1);
-      });
+      if(!reduced){
+        drops.forEach(d=>{
+          d.vy+=.012*d.anchor.speed;
+          d.travel+=d.vy;
+          d.mesh.position.x=d.anchor.x+Math.sin(t*.8+d.anchor.phase)*1.4;
+          d.mesh.position.y=d.anchor.y-d.travel;
+          d.mesh.scale.set(d.anchor.size*(1+Math.min(d.vy*.08,.12)),d.anchor.size*(1.2+Math.min(d.vy*.34,.8)),d.anchor.size);
+          if(d.travel>76){d.travel=0;d.vy=0;}
+        });
+        ripples.forEach((r,i)=>{
+          r.age+=.012;
+          if(r.age>1.15)r.age=0;
+          const p=r.age/1.15;
+          r.mesh.scale.setScalar(.2+p*4.2);
+          r.mesh.material.opacity=(1-p)*.24;
+        });
+      } else {
+        drops.forEach(d=>d.mesh.position.set(d.anchor.x,d.anchor.y,13));
+      }
       renderer.render(scene,camera);
       host.classList.add("is-ready");
       if(!reduced)frame=requestAnimationFrame(render);
