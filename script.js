@@ -6,11 +6,14 @@ if (menuButton && navigation) {
   menuButton.addEventListener("click", () => {
     const isOpen = menuButton.getAttribute("aria-expanded") === "true";
     menuButton.setAttribute("aria-expanded", String(!isOpen));
+    menuButton.classList.toggle("is-folded", !isOpen);
+    const ring=menuButton.querySelector(".press-ring"); if(ring){ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");}
     navigation.classList.toggle("is-open", !isOpen);
   });
   navigation.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
       menuButton.setAttribute("aria-expanded", "false");
+      menuButton.classList.remove("is-folded");
       navigation.classList.remove("is-open");
     });
   });
@@ -54,7 +57,7 @@ function hideSubmitTransition(){window.KanworksDrop?.fail();transitionLayer?.cla
 const services = [
   { name: "Сайты", number: "01", icon: "↗", description: "Лендинг, сайт компании, портфолио или многостраничный проект." },
   { name: "Веб-приложения", number: "02", icon: "⌘", description: "Сервисы, личные кабинеты, панели управления и инструменты." },
-  { name: "Telegram-боты", number: "03", icon: "✳", description: "Боты, автоматизация, интеграции и приём заявок." },
+  { name: "Telegram-боты", number: "03", icon: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5 20 12 4 18.5l3-6.5-3-6.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 12h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`, description: "Боты, автоматизация, интеграции и приём заявок." },
   { name: "Доработка проектов", number: "04", icon: "＋", description: "Новые функции, исправления, оптимизация и развитие." },
   { name: "3D-модель на сайте", number: "05", icon: "◈", description: "Встраивание и настройка интерактивной 3D-модели." }
 ];
@@ -154,7 +157,7 @@ serviceGrid?.addEventListener("click", (event) => {
   if (button) toggleService(button.dataset.serviceChoice);
 });
 serviceDetails?.addEventListener("input", saveDrafts);
-closeButton?.addEventListener("click", closeOrder);
+closeButton?.addEventListener("click", () => {const ring=closeButton.querySelector(".press-ring");closeButton.classList.add("is-folded");if(ring){ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");}window.setTimeout(closeOrder,180);});
 dialog?.addEventListener("click", (event) => {
   if (event.target === dialog) closeOrder();
 });
