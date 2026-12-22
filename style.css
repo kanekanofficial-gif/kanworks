@@ -61,7 +61,9 @@ body.dialog-open{overflow:hidden}
 .transition-caption{margin-top:25px;font-size:9px;letter-spacing:.22em;color:#f4f4f1;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
 .submit-transition.is-active .transition-caption{opacity:.72;transform:translateY(0)}.submit-transition.is-success .transition-caption{opacity:.9}
 @keyframes drop-physics{0%{transform:translateY(-5px) rotate(-8deg) scaleX(.96)}45%{transform:translateY(4px) rotate(7deg) scaleX(1.03)}100%{transform:translateY(-2px) rotate(-4deg) scaleX(.98)}}
-@keyframes drop-to-check{0%{transform:scale(1) rotate(0)}55%{transform:scale(.86,.9) rotate(90deg)}100%{transform:scale(.78) rotate(180deg);opacity:.95}}
+@keyframes drop-to-check{0%{transform:scale(1) rotate(0);opacity:1}55%{transform:scale(.86,.9) rotate(90deg);opacity:.7}100%{transform:scale(.72) rotate(180deg);opacity:0}}
 @keyframes draw-check{to{stroke-dashoffset:0;opacity:1}}
 @media(max-width:560px){.faq{padding-bottom:100px}.faq-item summary{font-size:13px;padding:22px 2px}.transition-drop{width:104px;height:104px}}
 @media(prefers-reduced-motion:reduce){.submit-transition,.transition-drop,.drop-shape,.drop-check,.faq-answer,.faq-icon,.faq-icon svg,.service-icon,.process-arrow,.button span{animation:none!important;transition:none!important}.submit-transition.is-active{backdrop-filter:blur(8px)}.submit-transition.is-active .transition-drop{transform:none}.submit-transition.is-success .drop-check{stroke-dashoffset:0;opacity:1}}
+
+.submit-button-label{display:inline-block;animation:submit-label-collapse .38s cubic-bezier(.2,.8,.2,1) forwards}@keyframes submit-label-collapse{to{opacity:0;transform:translateY(-8px) scale(.82);filter:blur(4px)}}
