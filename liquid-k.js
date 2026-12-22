@@ -160,6 +160,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
         d.mesh.scale.set(1+Math.sin(t*1.5+d.phase)*.08,1-Math.sin(t*1.5+d.phase)*.08,1);
       });
       renderer.render(scene,camera);
+      host.classList.add("is-ready");
       if(!reduced)frame=requestAnimationFrame(render);
     };
     render();
@@ -177,6 +178,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
   } catch(error) {
     console.warn("KANWORKS liquid K fallback:",error);
     if(renderer){renderer.dispose();renderer.domElement.remove();}
+    host.classList.remove("is-ready");
     host.classList.add("is-fallback");
   }
 })();
