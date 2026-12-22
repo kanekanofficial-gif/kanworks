@@ -35,6 +35,17 @@ function renderOrder(data) {
 const accessForm = document.querySelector("#order-access-form");
 const passwordInput = document.querySelector("#order-access-password");
 const message = document.querySelector("#order-access-message");
+let adminToken = localStorage.getItem("kanworks_admin_token") || "";
+
+async function loadOrder() {
+  const response = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(code)}`, {
+    headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {}
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Не удалось открыть заявку.");
+  accessForm.hidden = true;
+  renderOrder(data);
+}
 
 accessForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -47,17 +58,28 @@ accessForm?.addEventListener("submit", async (event) => {
   button.textContent = "Проверяем пароль…";
   message.textContent = "";
   try {
-    const response = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(code)}/access`, {
+    const loginResponse = await fetch(`${API_BASE}/api/admin/session`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password: passwordInput.value })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Не удалось открыть заявку.");
-    renderOrder(data);
+    const loginData = await loginResponse.json();
+    if (!loginResponse.ok) throw new Error(loginData.error || "Не удалось войти.");
+    adminToken = loginData.token;
+    localStorage.setItem("kanworks_admin_token", adminToken);
+    passwordInput.value = "";
+    await loadOrder();
   } catch (error) {
     message.textContent = error.message || "Ошибка подключения. Попробуйте ещё раз.";
     button.disabled = false;
     button.innerHTML = 'Открыть заявку <span>↗</span>';
   }
 });
+if (adminToken && /^[A-Za-z0-9_-]{20,24}$/.test(code)) {
+  loadOrder().catch((error) => {
+    localStorage.removeItem("kanworks_admin_token");
+    adminToken = "";
+    message.textContent = error.message;
+    accessForm.hidden = false;
+  });
+}

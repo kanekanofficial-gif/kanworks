@@ -3,7 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import pg from "pg";
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, timingSafeEqual, createHmac } from "node:crypto";
 
 const { Pool } = pg;
 const app = express();
@@ -34,7 +34,7 @@ app.use(cors({
     return callback(new Error("Origin is not allowed by CORS"));
   },
   methods: ["GET", "POST", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "x-admin-password"]
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
 app.use(express.json({ limit: "32kb" }));
 
@@ -82,11 +82,28 @@ function databaseRequired(_req, res, next) {
   if (!pool) return res.status(503).json({ error: "Хранилище заявок ещё не подключено." });
   next();
 }
+function createAdminToken() {
+  const payload = Buffer.from(JSON.stringify({ scope: "admin", exp: Date.now() + 30 * 24 * 60 * 60 * 1000 })).toString("base64url");
+  const signature = createHmac("sha256", ADMIN_PASSWORD).update(payload).digest("base64url");
+  return `${payload}.${signature}`;
+}
+function validAdminToken(token) {
+  if (!ADMIN_PASSWORD || typeof token !== "string") return false;
+  const [payload, signature, extra] = token.split(".");
+  if (!payload || !signature || extra) return false;
+  const expected = createHmac("sha256", ADMIN_PASSWORD).update(payload).digest();
+  const supplied = Buffer.from(signature, "base64url");
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return data.scope === "admin" && Number.isFinite(data.exp) && data.exp > Date.now();
+  } catch { return false; }
+}
 function requireAdmin(req, res, next) {
   if (!ADMIN_PASSWORD) return res.status(503).json({ error: "Пароль администратора ещё не настроен." });
-  if (!passwordMatches(req.get("x-admin-password"))) {
-    return res.status(401).json({ error: "Неверный пароль администратора." });
-  }
+  const authorization = req.get("authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!validAdminToken(token)) return res.status(401).json({ error: "Сессия истекла. Введите пароль администратора ещё раз." });
   next();
 }
 async function findOrder(code) {
@@ -110,6 +127,13 @@ app.get("/healthz", async (_req, res) => {
     try { await pool.query("SELECT 1"); database = true; } catch { /* report database availability */ }
   }
   res.status(200).json({ status: "ok", database });
+});
+
+app.post("/api/admin/session", adminLimiter, (req, res) => {
+  if (!ADMIN_PASSWORD) return res.status(503).json({ error: "Пароль администратора ещё не настроен." });
+  if (!passwordMatches(req.body?.password)) return res.status(401).json({ error: "Неверный пароль администратора." });
+  res.set("Cache-Control", "no-store");
+  res.json({ token: createAdminToken(), expiresIn: 30 * 24 * 60 * 60 });
 });
 
 app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {

@@ -3,12 +3,12 @@ const loginForm = document.querySelector("#admin-login");
 const passwordInput = document.querySelector("#admin-password");
 const message = document.querySelector("#admin-message");
 const list = document.querySelector("#admin-orders");
-let adminPassword = sessionStorage.getItem("kanworks_admin_password") || "";
+let adminToken = localStorage.getItem("kanworks_admin_token") || "";
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const statuses = ["Новая","В работе","Ожидает ответа","Завершена","Отменена"];
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { "Content-Type":"application/json", "x-admin-password":adminPassword, ...(options.headers || {}) } });
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { "Content-Type":"application/json", ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}), ...(options.headers || {}) } });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Ошибка запроса");
   return data;
@@ -56,19 +56,33 @@ async function loadOrders() {
   renderOrders(orders);
 }
 
+async function signIn(password) {
+  const response = await fetch(`${API_BASE}/api/admin/session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Не удалось войти.");
+  adminToken = data.token;
+  localStorage.setItem("kanworks_admin_token", adminToken);
+}
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  adminPassword = passwordInput.value;
   message.textContent = "Проверяем пароль…";
   try {
-    sessionStorage.setItem("kanworks_admin_password", adminPassword);
+    await signIn(passwordInput.value);
     await loadOrders();
     passwordInput.value = "";
-    message.textContent = "Доступ открыт.";
+    message.textContent = "Доступ открыт. Авторизация сохранена на этом устройстве.";
   } catch (error) {
-    sessionStorage.removeItem("kanworks_admin_password");
-    adminPassword = "";
+    localStorage.removeItem("kanworks_admin_token");
+    adminToken = "";
     message.textContent = error.message;
   }
 });
-if (adminPassword) loadOrders().catch((error) => { sessionStorage.removeItem("kanworks_admin_password"); adminPassword=""; message.textContent=error.message; });
+if (adminToken) loadOrders().catch((error) => {
+  localStorage.removeItem("kanworks_admin_token");
+  adminToken = "";
+  message.textContent = error.message;
+});
