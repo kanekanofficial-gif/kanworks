@@ -32,7 +32,7 @@
   <div class="page-noise" aria-hidden="true"></div>
   <header class="header">
     <a class="brand" href="#top" aria-label="KANWORKS — на главную"><span class="brand-mark">K</span><span>KAN<span class="brand-light">W<span class="kw-o-slot" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="currentColor" d=""/></svg></span>RKS</span></span></a>
-    <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
+    <button class="menu-toggle cross-control" type="button" aria-label="Открыть меню" aria-expanded="false"><span class="press-ring" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><path class="cross-line" d="M10 10L30 30"/><path class="cross-line" d="M30 10L10 30"/><circle class="cross-dot" cx="20" cy="20" r="4.5"/></svg></button>
     <nav class="nav" aria-label="Главная навигация">
       <a href="#services">Услуги</a>
       <a href="#about">О подходе</a>
@@ -78,7 +78,7 @@
       <div class="service-grid">
         <article class="service-card reveal" role="button" tabindex="0" data-service="Сайты" aria-label="Оставить заявку: Сайты"><div class="service-top"><span>01</span><span class="service-icon">↗</span></div><h3>Сайты</h3><p>Сайты для бизнеса, личных проектов и услуг. Адаптивный дизайн и удобная структура.</p><div class="service-tags"><span>Лендинги</span><span>Многостраничные</span><span>Портфолио</span></div></article>
         <article class="service-card reveal" role="button" tabindex="0" data-service="Веб-приложения" aria-label="Оставить заявку: Веб-приложения"><div class="service-top"><span>02</span><span class="service-icon">⌘</span></div><h3>Веб-приложения</h3><p>Интерактивные сервисы и инструменты, которые помогают решать конкретные задачи.</p><div class="service-tags"><span>Личные кабинеты</span><span>Панели</span><span>Сервисы</span></div></article>
-        <article class="service-card reveal" role="button" tabindex="0" data-service="Telegram-боты" aria-label="Оставить заявку: Telegram-боты"><div class="service-top"><span>03</span><span class="service-icon">✳</span></div><h3>Telegram-боты</h3><p>Боты для автоматизации процессов, приёма заявок и взаимодействия с клиентами.</p><div class="service-tags"><span>Автоматизация</span><span>Заявки</span><span>Интеграции</span></div></article>
+        <article class="service-card reveal" role="button" tabindex="0" data-service="Telegram-боты" aria-label="Оставить заявку: Telegram-боты"><div class="service-top"><span>03</span><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5 20 12 4 18.5l3-6.5-3-6.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 12h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div><h3>Telegram-боты</h3><p>Боты для автоматизации процессов, приёма заявок и взаимодействия с клиентами.</p><div class="service-tags"><span>Автоматизация</span><span>Заявки</span><span>Интеграции</span></div></article>
         <article class="service-card reveal" role="button" tabindex="0" data-service="Доработка проектов" aria-label="Оставить заявку: Доработка проектов"><div class="service-top"><span>04</span><span class="service-icon">＋</span></div><h3>Доработка проектов</h3><p>Исправление ошибок, новые функции, обновление интерфейса и развитие существующего сайта.</p><div class="service-tags"><span>Поддержка</span><span>Новые функции</span><span>Оптимизация</span></div></article>
         <article class="service-card reveal" role="button" tabindex="0" data-service="3D-модель на сайте" aria-label="Оставить заявку: 3D-модель на сайте"><div class="service-top"><span>05</span><span class="service-icon">◈</span></div><h3>3D-модель на сайте</h3><p>Встраивание интерактивной 3D-модели: просмотр со всех сторон, анимации, смена вариантов и реакции на действия посетителя.</p><div class="service-tags"><span>GLB / glTF</span><span>FBX / OBJ</span><span>Интерактив</span></div></article>
       </div>
@@ -117,7 +117,7 @@
 
   <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-title">
   <div class="dialog-shell">
-    <button class="dialog-close" type="button" aria-label="Закрыть окно">×</button>
+    <button class="dialog-close cross-control" type="button" aria-label="Закрыть окно"><span class="press-ring" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><path class="cross-line" d="M10 10L30 30"/><path class="cross-line" d="M30 10L10 30"/><circle class="cross-dot" cx="20" cy="20" r="4.5"/></svg></button>
     <div class="checkout-header">
       <div class="section-kicker">ЗАЯВКА / KANWORKS</div>
       <h2 id="order-title">Соберём<br><span class="muted">ваш проект.</span></h2>
@@ -150,7 +150,7 @@
 </dialog>
 
 
-<div class="submit-transition" id="submit-transition" aria-hidden="true"><div class="transition-drop"><svg class="transition-symbol" viewBox="-160 -160 320 320"><defs><linearGradient id="kw-drop-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#bfc0bc"/><stop offset=".7" stop-color="#555650"/><stop offset="1" stop-color="#f5f5f0"/></linearGradient></defs><path class="drop-shape" d="M0 0"/><path class="drop-check" d="M-52 6 L-14 42 L58 -40"/></svg></div><p class="transition-caption">СОХРАНЯЕМ ЗАЯВКУ</p></div>
+<div class="submit-transition" id="submit-transition" aria-hidden="true"><div class="transition-drop"><svg class="transition-symbol" viewBox="-160 -160 320 320"><defs><radialGradient id="kw-drop-metal" cx="34%" cy="25%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#bfc0bc"/><stop offset=".72" stop-color="#343532"/><stop offset="1" stop-color="#090909"/></radialGradient><radialGradient id="kw-drop-glint"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="kw-drop-blur"><feGaussianBlur stdDeviation="5"/></filter></defs><ellipse class="drop-shadow" cx="0" cy="118" rx="56" ry="9"/><g class="drop-body-group"><path class="drop-refraction" d=""/><path class="drop-shape" d="M0 0"/><ellipse class="drop-spec" cx="-30" cy="-42" rx="23" ry="13" fill="url(#kw-drop-glint)" filter="url(#kw-drop-blur)"/></g><path class="drop-check" d="M-52 6L-14 42L58 -40"/></svg></div><p class="transition-caption">СОХРАНЯЕМ ЗАЯВКУ</p></div>
   <footer class="footer section-wrap"><a class="brand" href="#top"><span class="brand-mark">K</span><span>KAN<span class="brand-light">W<span class="kw-o-slot" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="currentColor" d=""/></svg></span>RKS</span></span></a><span>Разработка цифровых решений</span><span>© <span id="year">2026</span> KANWORKS</span><a href="#top" class="back-top">НАВЕРХ ↑</a></footer>
 </body>
 </html>
