@@ -48,7 +48,7 @@ const submitButton = form?.querySelector('[type="submit"]');
 const transitionLayer = document.querySelector("#submit-transition");
 const transitionCaption = transitionLayer?.querySelector(".transition-caption");
 function showSubmitTransition(){if(transitionCaption)transitionCaption.textContent="СОХРАНЯЕМ ЗАЯВКУ";window.KanworksDrop?.start();transitionLayer?.classList.add("is-active");}
-function finishSubmitTransition(){if(transitionCaption)transitionCaption.textContent="ЗАЯВКА СОХРАНЕНА";window.KanworksDrop?.success();transitionLayer?.classList.add("is-success");}
+function finishSubmitTransition(onComplete){if(transitionCaption)transitionCaption.textContent="ЗАЯВКА СОХРАНЕНА";if(window.KanworksDrop?.success)window.KanworksDrop.success(onComplete);else{transitionLayer?.classList.add("is-success");window.setTimeout(()=>onComplete?.(),900);}}
 function hideSubmitTransition(){window.KanworksDrop?.fail();transitionLayer?.classList.remove("is-active","is-success");}
 
 const services = [
@@ -203,8 +203,7 @@ form?.addEventListener("submit", async (event) => {
     const message = `Привет! Хочу оставить заявку на KANWORKS.\n${result.url}`;
     const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
     statusLine.textContent = "Заявка сохранена. Открываем Telegram…";
-    finishSubmitTransition();
-    window.setTimeout(() => window.location.assign(telegramUrl), 850);
+    finishSubmitTransition(() => window.location.assign(telegramUrl));
   } catch (error) {
     hideSubmitTransition();
     statusLine.textContent = error.message || "Не удалось отправить заявку. Попробуйте ещё раз.";
