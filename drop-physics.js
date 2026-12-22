@@ -45,7 +45,7 @@
       shape.setAttribute("d",path(points));
       if(p>=1){phase="wipe";origin=now;shape.style.clipPath="inset(0 0 0 0)";shape.style.transition="clip-path .52s cubic-bezier(.22,1,.36,1)";requestAnimationFrame(()=>shape.style.clipPath="inset(0 0 0 100%)");}
     } else if(phase==="wipe"&&now-origin>580){
-      phase="done";layer.classList.add("is-success");check.style.opacity="1";check.style.strokeDasharray="70";check.style.strokeDashoffset="70";if(check.animate)check.animate([{strokeDashoffset:70},{strokeDashoffset:0}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});else check.style.strokeDashoffset="0";
+      phase="done";layer.classList.add("is-success");check.style.opacity="1";check.style.strokeDasharray="180";check.style.strokeDashoffset="180";if(check.animate)check.animate([{strokeDashoffset:180},{strokeDashoffset:0}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});else check.style.strokeDashoffset="0";
     }
     if(phase!=="done")raf=requestAnimationFrame(tick);
   }
