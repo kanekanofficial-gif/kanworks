@@ -115,7 +115,7 @@ body.dialog-open{overflow:hidden}
 .order-dialog[open]{animation:kw-dialog-in .55s cubic-bezier(.22,1,.36,1) both}
 @keyframes kw-dialog-in{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .transition-drop{width:148px;height:148px;filter:drop-shadow(0 20px 35px #0008)}
-.drop-shape{fill:url(#kw-drop-metal,#f4f4f1);stroke:#fff8;stroke-width:1.2}
+.submit-transition .drop-shape{fill:url(#kw-drop-metal) #f4f4f1;stroke:#fff8;stroke-width:1.2}
 .drop-check{stroke:#111;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 .submit-transition.is-active .transition-caption{opacity:.78}
 @media(max-width:560px){.transition-drop{width:124px;height:124px}}
