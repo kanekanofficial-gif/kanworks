@@ -27,17 +27,18 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
     pmrem.dispose();
 
     const shape = new THREE.Shape();
-    shape.moveTo(-43, -72);
-    shape.lineTo(-17, -72);
-    shape.lineTo(-17, -12);
-    shape.lineTo(35, -72);
-    shape.lineTo(66, -72);
-    shape.lineTo(8, -5);
-    shape.lineTo(68, 72);
-    shape.lineTo(35, 72);
-    shape.lineTo(-17, 14);
-    shape.lineTo(-17, 72);
-    shape.lineTo(-43, 72);
+    // Пропорции знака из предоставленного референса: узкая стойка и чёткие диагонали.
+    shape.moveTo(-48, -74);
+    shape.lineTo(-22, -74);
+    shape.lineTo(-22, -13);
+    shape.lineTo(35, -74);
+    shape.lineTo(58, -74);
+    shape.lineTo(2, -8);
+    shape.lineTo(60, 74);
+    shape.lineTo(35, 74);
+    shape.lineTo(-22, 13);
+    shape.lineTo(-22, 74);
+    shape.lineTo(-48, 74);
     shape.closePath();
     let geometry = new THREE.ExtrudeGeometry(shape, {
       depth: 20, bevelEnabled: true, bevelSegments: 8,
@@ -99,7 +100,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
         transformed.z += cursor*2.2;`);
     };
     const logo = new THREE.Mesh(geometry, material);
-    logo.rotation.x = -0.045;
+    logo.rotation.x = -0.035;
     scene.add(logo);
 
     const rim = new THREE.PointLight(0xffffff, 95, 420);
@@ -154,7 +155,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.158.0/exam
       const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
       renderer.setSize(w,h,false);
       camera.aspect=w/h; camera.updateProjectionMatrix();
-      const scale=Math.min(w/205,h/230,1.18);
+      const scale=Math.min(w/250,h/280,0.82);
       logo.scale.setScalar(scale);
       logo.position.y=0;
     }
