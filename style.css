@@ -90,3 +90,5 @@ body.dialog-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.kw-letter{will-change:auto}.liquid-k-mount{pointer-events:none}}
 
 .submit-transition.is-success .drop-check{opacity:1!important;animation:none!important;stroke-dasharray:70;stroke-dashoffset:70}
+
+.submit-transition .drop-check{stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
