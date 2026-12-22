@@ -5,7 +5,7 @@
   const check=layer?.querySelector(".drop-check");
   if(!layer||!shape||!check)return;
   const N=40,TAU=Math.PI*2;
-  let points=[],start=[],target=[],phase="idle",raf=0,last=0,elapsed=0,origin=0;
+  let points=[],startPointsArray=[],target=[],phase="idle",raf=0,last=0,elapsed=0,origin=0,startedAt=0;
   const checkPoly=[[-51,5],[-37,-9],[-14,14],[49,-48],[64,-32],[-14,45]];
   function samplePolygon(poly,count){
     const lengths=[0];let total=0;
@@ -30,7 +30,7 @@
     shape.setAttribute("d",path(points));shape.style.opacity="1";check.style.opacity="0";
   }
   function tick(now){
-    const dt=Math.min((now-last)/16.667,2.5);last=now;elapsed+=now-origin;
+    const dt=Math.min((now-last)/16.667,2.5);last=now;elapsed=now-startedAt;
     if(phase==="idle")return;
     if(phase==="blob"){
       points.forEach(p=>{
@@ -41,23 +41,23 @@
       shape.setAttribute("d",path(points));
     } else if(phase==="morph"){
       const p=Math.min((now-origin)/900,1),e=1-Math.pow(1-p,3);
-      points.forEach((v,i)=>{v.x=start[i].x+(target[i].x-start[i].x)*e;v.y=start[i].y+(target[i].y-start[i].y)*e;});
+      points.forEach((v,i)=>{v.x=startPointsArray[i].x+(target[i].x-startPointsArray[i].x)*e;v.y=startPointsArray[i].y+(target[i].y-startPointsArray[i].y)*e;});
       shape.setAttribute("d",path(points));
       if(p>=1){phase="wipe";origin=now;shape.style.clipPath="inset(0 0 0 0)";shape.style.transition="clip-path .52s cubic-bezier(.22,1,.36,1)";requestAnimationFrame(()=>shape.style.clipPath="inset(0 0 0 100%)");}
     } else if(phase==="wipe"&&now-origin>580){
-      phase="done";layer.classList.add("is-success");check.style.opacity="0";
+      phase="done";layer.classList.add("is-success");check.style.opacity="1";check.style.strokeDasharray="70";check.style.strokeDashoffset="70";if(check.animate)check.animate([{strokeDashoffset:70},{strokeDashoffset:0}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});else check.style.strokeDashoffset="0";
     }
     if(phase!=="done")raf=requestAnimationFrame(tick);
   }
   function start(){
-    cancelAnimationFrame(raf);reset();phase="blob";layer.classList.remove("is-success");layer.classList.add("is-active");origin=last=performance.now();elapsed=0;raf=requestAnimationFrame(tick);
+    cancelAnimationFrame(raf);reset();phase="blob";layer.classList.remove("is-success");layer.classList.add("is-active");origin=last=startedAt=performance.now();elapsed=0;raf=requestAnimationFrame(tick);
   }
   function success(){
     if(phase==="idle")start();
-    start=()=>{}; // no second submit while transition is active
-    phase="morph";startPoints();
+    points.forEach(p=>{p.vx=0;p.vy=0;});
+    startPointsArray=points.map(p=>({x:p.x,y:p.y}));
+    origin=performance.now();phase="morph";cancelAnimationFrame(raf);last=origin;raf=requestAnimationFrame(tick);
   }
-  function startPoints(){points.forEach(p=>{p.vx=0;p.vy=0;});start=points.map(p=>({x:p.x,y:p.y}));origin=performance.now();phase="morph";cancelAnimationFrame(raf);last=origin;raf=requestAnimationFrame(tick);}
   function fail(){cancelAnimationFrame(raf);phase="idle";layer.classList.remove("is-active","is-success");shape.style.clipPath="";shape.style.transition="";check.style.opacity="0";}
   window.KanworksDrop={start,success,fail};
   reset();
