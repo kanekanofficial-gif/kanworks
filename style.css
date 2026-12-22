@@ -67,3 +67,24 @@ body.dialog-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.submit-transition,.transition-drop,.drop-shape,.drop-check,.faq-answer,.faq-icon,.faq-icon svg,.service-icon,.process-arrow,.button span{animation:none!important;transition:none!important}.submit-transition.is-active{backdrop-filter:blur(8px)}.submit-transition.is-active .transition-drop{transform:none}.submit-transition.is-success .drop-check{stroke-dashoffset:0;opacity:1}}
 
 .submit-button-label{display:inline-block;animation:submit-label-collapse .38s cubic-bezier(.2,.8,.2,1) forwards}@keyframes submit-label-collapse{to{opacity:0;transform:translateY(-8px) scale(.82);filter:blur(4px)}}
+
+/* KANWORKS motion system: liquid chrome K, kinetic type, and morphing request drop */
+.hero-art{isolation:isolate}
+.liquid-k-mount{position:absolute;inset:26px 18px 22px;z-index:3;display:grid;place-items:center;pointer-events:auto;touch-action:pan-y}
+.liquid-k-canvas{display:block;width:100%;height:100%;outline:none}
+.liquid-k-fallback{z-index:1;transition:opacity .4s ease}
+.liquid-k-mount:not(.is-fallback)+.liquid-k-fallback{opacity:0;pointer-events:none}
+.liquid-k-mount.is-fallback+.liquid-k-fallback{opacity:1}
+.art-label,.art-index{z-index:4;pointer-events:none}
+.kw-letter{display:inline-block;white-space:pre;will-change:transform;transform-origin:50% 55%;backface-visibility:hidden}
+.kw-space{width:.28em}
+.hero h1,.intro h2,.section-heading h2,.contact h2,.dialog-shell h2{transform:translateY(var(--kw-heading-y,0px));}
+.submit-transition .drop-shape{animation:none!important;transform:none!important;transform-origin:0 0;transition:none}
+.submit-transition .drop-check{opacity:0!important}
+.submit-transition.is-success .drop-check{opacity:0!important}
+.submit-transition .transition-symbol{overflow:visible}
+.submit-transition.is-active .transition-drop{transform:scale(1) rotate(0)}
+.submit-transition.is-success .transition-drop{transform:scale(1) rotate(0)}
+@media(max-width:800px){.liquid-k-mount{inset:35px 15px 28px}.hero-art{pointer-events:none}.liquid-k-canvas{pointer-events:none}}
+@media(max-width:560px){.liquid-k-mount{inset:45px 18px 35px}}
+@media(prefers-reduced-motion:reduce){.kw-letter{will-change:auto}.liquid-k-mount{pointer-events:none}}
