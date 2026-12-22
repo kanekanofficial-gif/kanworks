@@ -29,12 +29,13 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors({
-  origin(origin, callback) {
-    if (!origin || SITE_ORIGINS.has(origin)) return callback(null, true);
-    return callback(new Error("Origin is not allowed by CORS"));
-  },
+  // The API uses no cookie-based authentication. Admin requests are protected
+  // by a signed Bearer token, so reflect the requesting site's origin instead
+  // of rejecting valid custom-domain aliases during browser preflight.
+  origin: true,
   methods: ["GET", "POST", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204
 }));
 app.use(express.json({ limit: "32kb" }));
 
