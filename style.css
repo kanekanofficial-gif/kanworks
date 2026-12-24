@@ -306,3 +306,16 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 .statement p span{font-family:var(--font-curly);font-weight:400;font-size:1.08em;letter-spacing:0}
 .work-meta,.work-tags,.hero-bottom,.art-label,.art-index,.process-number,.checkout-section-head>span:first-child{font-family:var(--font-tech)}
 @media(max-width:700px){.hero h1,.section-heading h2,.intro h2{letter-spacing:-.07em}.section-kicker,.eyebrow{font-size:8px}}
+
+
+/* Trust and project terms */
+.trust{padding-top:35px;padding-bottom:110px}
+.trust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trust-card{min-width:0;padding:clamp(22px,3vw,32px);background:var(--panel);border:1px solid #292927;display:flex;flex-direction:column;align-items:flex-start;min-height:235px}
+.trust-index{font:9px/1.5 var(--font-tech);letter-spacing:.12em;color:#888}
+.trust-card h3{margin:30px 0 12px;font:600 clamp(19px,2.2vw,25px)/1.2 var(--font-heavy);letter-spacing:-.045em;color:#eee}
+.trust-card p{max-width:680px;margin:0;color:#a2a29c;font-size:12px;line-height:1.9}
+.trust-card-wide{grid-column:1/-1;min-height:0}
+.trust-card-wide p{max-width:900px}
+.trust-note{margin:18px 0 0;color:#777;font:9px/1.8 var(--font-tech)}
+@media(max-width:600px){.trust{padding-top:20px;padding-bottom:75px}.trust-grid{grid-template-columns:1fr}.trust-card{min-height:0;padding:22px}.trust-card h3{margin-top:22px}.trust-card-wide{grid-column:auto}}
