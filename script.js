@@ -1,4 +1,26 @@
 const API_BASE = "https://kanworks-api.onrender.com";
+const ACCESS_RESTRICTION_KEY = "kanworks_access_restricted_v1";
+function showAccessRestricted(reason) {
+  try {
+    localStorage.setItem(ACCESS_RESTRICTION_KEY, JSON.stringify({
+      reason: String(reason || "Проект нарушает правила обслуживания KANWORKS."),
+      at: Date.now()
+    }));
+  } catch {}
+  if (document.querySelector("#kw-access-restricted")) return;
+  document.documentElement.classList.add("kw-access-restricted");
+  const screen = document.createElement("section");
+  screen.id = "kw-access-restricted";
+  screen.setAttribute("role", "alert");
+  screen.innerHTML = '<div class="kw-restricted-panel"><span class="kw-restricted-kicker">KANWORKS / ACCESS CONTROL</span><h1>Доступ ограничен</h1><p>Мы не можем принимать проекты этой категории. Доступ к сайту на этом устройстве ограничен.</p><p class="kw-restricted-reason"></p></div>';
+  screen.querySelector(".kw-restricted-reason").textContent = String(reason || "Нарушение правил обслуживания.");
+  document.body.append(screen);
+}
+try {
+  const restriction = JSON.parse(localStorage.getItem(ACCESS_RESTRICTION_KEY) || "null");
+  if (restriction) showAccessRestricted(restriction.reason);
+} catch {}
+
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector(".nav");
 
@@ -210,24 +232,56 @@ form?.addEventListener("submit", async (event) => {
     items
   };
 
+  // Open a blank tab during the user gesture so the browser does not block Telegram later.
+  const telegramTab = window.open("about:blank", "_blank");
+  if (telegramTab) {
+    try { telegramTab.document.title = "KANWORKS — проверка заявки"; } catch {}
+  }
   submitButton.disabled = true;
   submitButton.dataset.originalLabel = submitButton.innerHTML;
-  submitButton.innerHTML = '<span class="submit-button-label">Отправляем</span>';
+  submitButton.innerHTML = '<span class="submit-button-label">Проверяем ТЗ</span>';
   showSubmitTransition();
-  statusLine.textContent = "Сохраняем все выбранные направления в одну заявку. Это может занять несколько секунд при первом подключении сервера.";
+  statusLine.textContent = "ИИ проверяет описание проекта на соответствие правилам KANWORKS. Заявка пока не сохранена.";
   try {
     const response = await fetch(`${API_BASE}/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Не удалось сохранить заявку");
+    const result = await response.json().catch(() => ({}));
+    if (result.code === "PROJECT_REJECTED") {
+      telegramTab?.close();
+      hideSubmitTransition();
+      showAccessRestricted(result.reason || result.error);
+      statusLine.textContent = "Заявка отклонена. Доступ к сайту на этом устройстве ограничен.";
+      return;
+    }
+    if (!response.ok) {
+      telegramTab?.close();
+      const message = result.code === "PROJECT_REVIEW"
+        ? `${result.error || "Нужно уточнить задачу."} ${result.reason || ""}`.trim()
+        : (result.error || "Не удалось сохранить заявку.");
+      throw new Error(message);
+    }
     const message = `Привет! Хочу оставить заявку на KANWORKS.\n${result.url}`;
     const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
-    statusLine.textContent = "Заявка сохранена. Открываем Telegram…";
-    finishSubmitTransition(() => window.location.assign(telegramUrl));
+    const quote = result.estimate;
+    if (quote) {
+      const rub = (value) => Math.round(Number(value) || 0).toLocaleString("ru-RU");
+      statusLine.textContent = `Проверка пройдена. Предварительная стоимость: ${rub(quote.totalRub)} ₽. Предоплата 30%: ${rub(quote.prepaymentRub)} ₽. Остаток: ${rub(quote.remainingRub)} ₽. Итог подтвердится после проверки проекта.`;
+    } else {
+      statusLine.textContent = "Проверка пройдена. Заявка сохранена; стоимость уточняется.";
+    }
+    finishSubmitTransition(() => {
+      if (telegramTab && !telegramTab.closed) {
+        telegramTab.location.href = telegramUrl;
+        telegramTab.focus();
+      } else {
+        statusLine.innerHTML = 'Заявка сохранена. <a href="' + telegramUrl + '" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>.';
+      }
+    });
   } catch (error) {
+    telegramTab?.close();
     hideSubmitTransition();
     statusLine.textContent = error.message || "Не удалось отправить заявку. Попробуйте ещё раз.";
     submitButton.disabled = false;
