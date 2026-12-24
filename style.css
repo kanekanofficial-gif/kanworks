@@ -336,3 +336,14 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 @media(max-width:700px){.footer-legal{width:100%;order:5}.legal-page{padding:110px 20px 70px}.legal-page p,.legal-page li{font-size:14px}}
 
 .checkout-service-minimum{display:block;margin-top:8px;color:#f2f2ed;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.02em}
+
+
+/* Submission animation is attached to the viewport, not the transformed dialog. */
+.submit-transition{position:fixed!important;inset:0!important;z-index:10000!important;pointer-events:none!important;isolation:isolate}
+.submit-transition.is-active{pointer-events:none!important}
+#kw-access-restricted{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#080808;color:#f4f4f1}
+.kw-restricted-panel{width:min(620px,100%);padding:clamp(28px,6vw,58px);border:1px solid #444;background:#111;text-align:left}
+.kw-restricted-kicker{font:9px/1.6 "IBM Plex Mono",monospace;letter-spacing:.16em;color:#888}
+.kw-restricted-panel h1{margin:28px 0 16px;font:600 clamp(34px,7vw,62px)/1.05 "Unbounded",sans-serif;letter-spacing:-.07em}
+.kw-restricted-panel p{max-width:480px;color:#aaa;font-size:13px;line-height:1.9}
+.kw-restricted-reason{padding-top:14px;border-top:1px solid #333;color:#ddd!important}
