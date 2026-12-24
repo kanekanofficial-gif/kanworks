@@ -204,16 +204,17 @@
       </div>
       <div class="bot-grid">
         <article class="bot-card reveal">
-          <div class="bot-topline"><span>TELEGRAM / CRM</span><span>BOT CONCEPT 01</span></div>
+          <div class="bot-topline"><span>TELEGRAM / CRM</span><span>BOT PROJECT 01</span></div>
           <div class="bot-visual bot-visual-crm"><div class="bot-chat"><div class="bot-chat-head"><i></i><span>LEADFLOW BOT</span><b>•••</b></div><div class="bot-msg bot-msg-in">Новая заявка с сайта</div><div class="bot-msg bot-msg-out">Принято. Назначаю ответственного.</div><div class="bot-chip-row"><i>Новые · 12</i><i>В работе · 08</i></div></div></div>
-          <div class="bot-card-copy"><div class="work-meta"><span>ЗАЯВКИ И CRM</span><span>КОНЦЕПТ</span></div><h3>LEADFLOW</h3><p>Telegram-бот для приёма заявок, распределения между менеджерами, статусов, уведомлений и выгрузки отчётов.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Lead workflow</span></div><div class="bot-code"><div class="bot-code-head"><span>src/handlers/leads.ts</span><span>PY</span></div><pre><code>async def assign_lead(lead, team):
-    manager = await team.next_available()
-    await lead.assign(manager)
-    await notify(manager, lead.summary)
-    await audit.log("lead.assigned", lead.id)</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/leadflow-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>ЗАЯВКИ И CRM</span><span>КОНЦЕПТ</span></div><h3>LEADFLOW</h3><p>Telegram-бот для приёма заявок, распределения между менеджерами, статусов, уведомлений и выгрузки отчётов.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Lead workflow</span></div><div class="bot-code"><div class="bot-code-head"><span>src/handlers/leads.ts</span><span>PY</span></div><pre><code>async function assignLead(lead: Lead, team: Team) {
+  const manager = await team.nextAvailable();
+  await lead.assign(manager);
+  await notify(manager, lead.summary);
+  await audit.log("lead.assigned", lead.id);
+}</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/leadflow-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
         </article>
         <article class="bot-card reveal">
-          <div class="bot-topline"><span>DISCORD / COMMUNITY</span><span>BOT CONCEPT 02</span></div>
+          <div class="bot-topline"><span>DISCORD / COMMUNITY</span><span>BOT PROJECT 02</span></div>
           <div class="bot-visual bot-visual-discord"><div class="discord-panel"><div class="discord-side"><i></i><i></i><i></i></div><div class="discord-main"><div class="discord-head">SERVER CONTROL <span>● ONLINE</span></div><div class="discord-stat-row"><b>2,481<small>MEMBERS</small></b><b>18<small>ACTIVE CASES</small></b><b>99.8%<small>UPTIME</small></b></div><div class="discord-log"><i></i><i></i><i></i></div></div></div></div>
           <div class="bot-card-copy"><div class="work-meta"><span>МОДЕРАЦИЯ И АНАЛИТИКА</span><span>КОНЦЕПТ</span></div><h3>WARDEN</h3><p>Discord-бот с системой модерации, журналом действий, настраиваемыми правилами, антиспамом и веб-панелью сервера.</p><div class="work-tags"><span>TypeScript</span><span>discord.js</span><span>PostgreSQL</span><span>Anti-spam</span></div><div class="bot-code"><div class="bot-code-head"><span>src/moderation/rules.ts</span><span>TS</span></div><pre><code>const policy = await rules.resolve(message);
 const verdict = await moderation.inspect({
@@ -225,14 +226,14 @@ if (verdict.action !== "allow") {
 }</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/warden-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
         </article>
         <article class="bot-card reveal">
-          <div class="bot-topline"><span>TELEGRAM / BOOKINGS</span><span>BOT CONCEPT 03</span></div>
+          <div class="bot-topline"><span>TELEGRAM / BOOKINGS</span><span>BOT PROJECT 03</span></div>
           <div class="bot-visual bot-visual-booking"><div class="booking-ui"><div class="booking-title">BOOKING / 2026</div><div class="booking-month">ДЕКАБРЬ <span>←　→</span></div><div class="booking-days"><i>ПН</i><i>ВТ</i><i>СР</i><i>ЧТ</i><i>ПТ</i><i>СБ</i><i>ВС</i><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b></div><div class="booking-confirm">ЗАПИСЬ ПОДТВЕРЖДЕНА <span>✓</span></div></div></div>
-          <div class="bot-card-copy"><div class="work-meta"><span>РАСПИСАНИЕ И ОПЛАТА</span><span>КОНЦЕПТ</span></div><h3>APPOINT</h3><p>Бот записи с календарём, часовыми слотами, напоминаниями, листом ожидания и синхронизацией с внешним календарём.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Booking slots</span></div><div class="bot-code"><div class="bot-code-head"><span>src/services/booking.ts</span><span>PY</span></div><pre><code>async with session.begin():
-    slot = await slots.lock_for_update(slot_id)
-    if not slot.is_available:
-        raise SlotUnavailable()
-    booking = await bookings.create(user, slot)
-    await reminders.schedule(booking)</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/appoint-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>РАСПИСАНИЕ И ОПЛАТА</span><span>КОНЦЕПТ</span></div><h3>APPOINT</h3><p>Бот записи с календарём, часовыми слотами, напоминаниями, листом ожидания и синхронизацией с внешним календарём.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Booking slots</span></div><div class="bot-code"><div class="bot-code-head"><span>src/services/booking.ts</span><span>PY</span></div><pre><code>await db.transaction(async (tx) => {
+  const slot = await slots.lockForUpdate(slotId, tx);
+  if (!slot.isAvailable) throw new SlotUnavailable();
+  const booking = await bookings.create(user, slot, tx);
+  await reminders.schedule(booking);
+});</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/appoint-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
         </article>
         <article class="bot-card reveal">
           <div class="bot-topline"><span>TELEGRAM / MARKETPLACE</span><span>BOT PROJECT 04</span></div>
