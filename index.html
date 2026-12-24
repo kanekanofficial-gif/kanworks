@@ -52,7 +52,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen:wght@400;700&family=Berkshire+Swash&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="order-pages.css">
   <script type="importmap">
@@ -197,7 +197,55 @@
         </article>
       </div>
       <p class="work-disclaimer reveal">OBSERVATORY, FLOW и PRISM — демонстрационные проекты, созданные для показа отдельных технических возможностей, а не коммерческие заказы. Превью в карточках схематичные.</p>
-    </section>
+    
+      <div class="section-heading portfolio-subheading reveal">
+        <div><div class="section-kicker">04 / AUTOMATION & BOTS</div><h2>Боты<span class="muted">.</span></h2></div>
+        <p>Сценарии автоматизации,<br>интеграции и панели управления.</p>
+      </div>
+      <div class="bot-grid">
+        <article class="bot-card reveal">
+          <div class="bot-topline"><span>TELEGRAM / CRM</span><span>BOT CONCEPT 01</span></div>
+          <div class="bot-visual bot-visual-crm"><div class="bot-chat"><div class="bot-chat-head"><i></i><span>LEADFLOW BOT</span><b>•••</b></div><div class="bot-msg bot-msg-in">Новая заявка с сайта</div><div class="bot-msg bot-msg-out">Принято. Назначаю ответственного.</div><div class="bot-chip-row"><i>Новые · 12</i><i>В работе · 08</i></div></div></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>ЗАЯВКИ И CRM</span><span>КОНЦЕПТ</span></div><h3>LEADFLOW</h3><p>Telegram-бот для приёма заявок, распределения между менеджерами, статусов, уведомлений и выгрузки отчётов.</p><div class="work-tags"><span>Python</span><span>PostgreSQL</span><span>Role-based access</span><span>Webhook</span></div><div class="bot-code"><div class="bot-code-head"><span>handlers/leads.py</span><span>PY</span></div><pre><code>async def assign_lead(lead, team):
+    manager = await team.next_available()
+    await lead.assign(manager)
+    await notify(manager, lead.summary)
+    await audit.log("lead.assigned", lead.id)</code></pre><span class="code-fade">···</span></div><span class="bot-repo-note">Архитектурная концепция · репозиторий готовится</span></div>
+        </article>
+        <article class="bot-card reveal">
+          <div class="bot-topline"><span>DISCORD / COMMUNITY</span><span>BOT CONCEPT 02</span></div>
+          <div class="bot-visual bot-visual-discord"><div class="discord-panel"><div class="discord-side"><i></i><i></i><i></i></div><div class="discord-main"><div class="discord-head">SERVER CONTROL <span>● ONLINE</span></div><div class="discord-stat-row"><b>2,481<small>MEMBERS</small></b><b>18<small>ACTIVE CASES</small></b><b>99.8%<small>UPTIME</small></b></div><div class="discord-log"><i></i><i></i><i></i></div></div></div></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>МОДЕРАЦИЯ И АНАЛИТИКА</span><span>КОНЦЕПТ</span></div><h3>WARDEN</h3><p>Discord-бот с системой модерации, журналом действий, настраиваемыми правилами, антиспамом и веб-панелью сервера.</p><div class="work-tags"><span>TypeScript</span><span>Discord.js</span><span>Redis</span><span>Dashboard</span></div><div class="bot-code"><div class="bot-code-head"><span>src/moderation/rules.ts</span><span>TS</span></div><pre><code>const policy = await rules.resolve(message);
+const verdict = await moderation.inspect({
+  message, policy, member: message.member
+});
+if (verdict.action !== "allow") {
+  await moderation.apply(verdict);
+  await cases.record(verdict);
+}</code></pre><span class="code-fade">···</span></div><span class="bot-repo-note">Архитектурная концепция · репозиторий готовится</span></div>
+        </article>
+        <article class="bot-card reveal">
+          <div class="bot-topline"><span>TELEGRAM / BOOKINGS</span><span>BOT CONCEPT 03</span></div>
+          <div class="bot-visual bot-visual-booking"><div class="booking-ui"><div class="booking-title">BOOKING / 2026</div><div class="booking-month">ДЕКАБРЬ <span>←　→</span></div><div class="booking-days"><i>ПН</i><i>ВТ</i><i>СР</i><i>ЧТ</i><i>ПТ</i><i>СБ</i><i>ВС</i><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b></div><div class="booking-confirm">ЗАПИСЬ ПОДТВЕРЖДЕНА <span>✓</span></div></div></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>РАСПИСАНИЕ И ОПЛАТА</span><span>КОНЦЕПТ</span></div><h3>APPOINT</h3><p>Бот записи с календарём, часовыми слотами, напоминаниями, листом ожидания и синхронизацией с внешним календарём.</p><div class="work-tags"><span>Python</span><span>aiogram</span><span>PostgreSQL</span><span>Calendar API</span></div><div class="bot-code"><div class="bot-code-head"><span>booking/service.py</span><span>PY</span></div><pre><code>async with session.begin():
+    slot = await slots.lock_for_update(slot_id)
+    if not slot.is_available:
+        raise SlotUnavailable()
+    booking = await bookings.create(user, slot)
+    await reminders.schedule(booking)</code></pre><span class="code-fade">···</span></div><span class="bot-repo-note">Архитектурная концепция · репозиторий готовится</span></div>
+        </article>
+      </div>
+      <div class="section-heading portfolio-subheading reveal">
+        <div><div class="section-kicker">05 / TYPE SYSTEM</div><h2>Типографика<span class="muted">.</span></h2></div>
+        <p>Четыре характера.<br>Одна визуальная система.</p>
+      </div>
+      <div class="type-grid reveal">
+        <div class="type-sample type-pixel"><span>01 / PIXEL</span><strong>PIXEL<br>ИГРАЕТ</strong><small>Silkscreen · цифровой акцент</small></div>
+        <div class="type-sample type-bold"><span>02 / GROTESK</span><strong>СТРОГО.<br>ЧЁТКО.</strong><small>Unbounded · жирный заголовок</small></div>
+        <div class="type-sample type-curly"><span>03 / SCRIPT</span><strong>Завитушки</strong><small>Berkshire Swash · выразительный акцент</small></div>
+        <div class="type-sample type-mono"><span>04 / MONO</span><strong>CODE / 0101</strong><small>IBM Plex Mono · техническая подпись</small></div>
+      </div>
+</section>
 
     <section class="statement section-wrap reveal">
       <div class="statement-mark">“</div>
