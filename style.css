@@ -319,3 +319,18 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 .trust-card-wide p{max-width:900px}
 .trust-note{margin:18px 0 0;color:#777;font:9px/1.8 var(--font-tech)}
 @media(max-width:600px){.trust{padding-top:20px;padding-bottom:75px}.trust-grid{grid-template-columns:1fr}.trust-card{min-height:0;padding:22px}.trust-card h3{margin-top:22px}.trust-card-wide{grid-column:auto}}
+
+
+/* Legal information pages and explicit order consent */
+.privacy-consent{display:flex;align-items:flex-start;gap:12px;margin:22px 0 4px;color:var(--muted,#aaa);font-size:12px;line-height:1.65}
+.privacy-consent input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#111}
+.privacy-consent a,.footer-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.footer-legal{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:11px}
+.legal-page{max-width:900px;margin:0 auto;padding:140px 24px 100px}
+.legal-page h1{font-size:clamp(36px,7vw,72px);line-height:1.05;letter-spacing:-.05em;margin:20px 0 28px}
+.legal-page h2{font-size:22px;margin:38px 0 12px}
+.legal-page p,.legal-page li{color:var(--muted,#aaa);font-size:15px;line-height:1.8}
+.legal-page a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.legal-notice{border:1px solid currentColor;padding:16px 18px;margin:24px 0;font-size:13px;line-height:1.7}
+.legal-back{display:inline-block;margin-top:30px}
+@media(max-width:700px){.footer-legal{width:100%;order:5}.legal-page{padding:110px 20px 70px}.legal-page p,.legal-page li{font-size:14px}}
