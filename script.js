@@ -61,6 +61,25 @@ const services = [
   { name: "Доработка проектов", number: "04", icon: "＋", description: "Новые функции, исправления, оптимизация и развитие." },
   { name: "3D-модель на сайте", number: "05", icon: "◈", description: "Встраивание и настройка интерактивной 3D-модели." }
 ];
+const minimumPrices = new Map();
+async function loadMinimumPrices() {
+  try {
+    const response = await fetch(API_BASE + "/api/pricing");
+    if (!response.ok) throw new Error("Pricing unavailable");
+    const data = await response.json();
+    (data.services || []).forEach((item) => {
+      const amount = Number(item.minimumPrice);
+      if (item.name && Number.isFinite(amount) && amount > 0) minimumPrices.set(item.name, amount);
+    });
+  } catch { /* Pricing is optional; the order form remains usable. */ }
+  document.querySelectorAll("[data-minimum-price]").forEach((element) => {
+    const amount = minimumPrices.get(element.dataset.minimumPrice);
+    element.textContent = amount ? "Минимальная цена — от " + new Intl.NumberFormat("ru-RU").format(amount) + " ₽" : "Минимальная цена уточняется";
+  });
+  if (serviceGrid) renderServiceChoices();
+}
+
+loadMinimumPrices();
 const selectedServices = new Set();
 const drafts = new Map();
 
@@ -70,6 +89,7 @@ function renderServiceChoices() {
     return `<button class="checkout-service${active ? " is-selected" : ""}" type="button" data-service-choice="${service.name}" aria-pressed="${active}">
       <span class="checkout-service-top"><span>${service.number}</span><span class="checkout-service-icon">${service.icon}</span></span>
       <strong>${service.name}</strong><span class="checkout-service-description">${service.description}</span>
+      <span class="checkout-service-minimum">${minimumPrices.has(service.name) ? "От " + new Intl.NumberFormat("ru-RU").format(minimumPrices.get(service.name)) + " ₽" : "Минимальная цена уточняется"}</span>
       <span class="checkout-check" aria-hidden="true">${active ? "✓" : "+"}</span>
     </button>`;
   }).join("");

@@ -54,12 +54,12 @@ function renderOrders(orders) {
       const data = await request(path, { method:"POST", body:"{}" });
       const e = data.estimate;
       const rub = (value) => new Intl.NumberFormat("ru-RU").format(Number(value) || 0) + " ₽";
-      card.querySelector(".admin-price").value = "Полная стоимость проекта: " + rub(e.totalRub);
-      card.querySelector(".admin-payment").value = "Предоплата: " + e.prepaymentPercent + "% (" + rub(e.prepaymentRub) + "); остаток: " + rub(e.remainingRub);
+      card.querySelector(".admin-price").value = "Полная стоимость: " + rub(e.totalRub);
+      card.querySelector(".admin-payment").value = "Предоплата 30%: " + rub(e.prepaymentRub) + "; остаток к доплате: " + rub(e.remainingRub);
       const output = [];
-      output.push("ПОЛНАЯ СТОИМОСТЬ ПРОЕКТА: " + rub(e.totalRub));
-      output.push("РЕКОМЕНДУЕМАЯ ПРЕДОПЛАТА: " + e.prepaymentPercent + "% — " + rub(e.prepaymentRub));
-      output.push("ОСТАТОК: " + rub(e.remainingRub));
+      output.push("ПОЛНАЯ СТОИМОСТЬ ВСЕГО ПРОЕКТА: " + rub(e.totalRub));
+      output.push("ПРЕДОПЛАТА (30%): " + rub(e.prepaymentRub));
+      output.push("ОСТАТОК К ДОПЛАТЕ: " + rub(e.remainingRub));
       output.push("", "РАСЧЁТ ПО УСЛУГАМ:");
       (e.breakdown || []).forEach((x) => output.push(x.service + ": " + rub(x.priceRub) + " — " + x.reason));
       output.push("", "СРОКИ: " + (e.timeline || "не определены"));
