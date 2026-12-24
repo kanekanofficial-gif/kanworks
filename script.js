@@ -214,3 +214,12 @@ form?.addEventListener("submit", async (event) => {
     submitButton.innerHTML = submitButton.dataset.originalLabel || 'Отправить заявку <span>↗</span>';
   }
 });
+
+
+// Portfolio category filters.
+const portfolioFilters=document.querySelectorAll(".portfolio-filter");
+const portfolioItems=document.querySelectorAll(".work-card[data-category],.bot-card[data-category]");
+const portfolioCount=document.querySelector(".portfolio-count");
+portfolioFilters.forEach((button)=>button.addEventListener("click",()=>{const selected=button.dataset.filter||"all";portfolioFilters.forEach((item)=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});let visible=0;portfolioItems.forEach((item)=>{const show=selected==="all"||(item.dataset.category||"").split(/\s+/).includes(selected);item.classList.toggle("is-filtered-out",!show);if(show)visible++;});if(portfolioCount)portfolioCount.textContent=String(visible).padStart(2,"0")+" ПРОЕКТОВ";}));
+// Copy code samples.
+document.querySelectorAll(".copy-code").forEach((button)=>button.addEventListener("click",async()=>{const code=button.closest(".code-card")?.querySelector("code")?.textContent;if(!code||!navigator.clipboard?.writeText){button.textContent="НЕДОСТУПНО";return;}try{await navigator.clipboard.writeText(code);button.textContent="СКОПИРОВАНО ✓";button.classList.add("is-copied");window.setTimeout(()=>{button.textContent="КОПИРОВАТЬ ↗";button.classList.remove("is-copied");},1800);}catch{button.textContent="ОШИБКА КОПИРОВАНИЯ";}}));
