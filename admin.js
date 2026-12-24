@@ -33,9 +33,12 @@ function renderOrders(orders) {
             ${item.references ? `<div class="detail-block"><span>Ссылки</span><p>${esc(item.references)}</p></div>` : ""}
           </section>`).join("")}</div>
         ${order.deadline ? `<div class="detail-row"><span>Сроки</span><strong>${esc(order.deadline)}</strong></div>` : ""}
-        <label>Стоимость<input class="admin-price" value="${esc(order.price_label)}" maxlength="160"></label>
+        <button class="button button-light admin-ai-estimate" type="button">Оценить ТЗ с помощью ИИ ↗</button>
+        <pre class="admin-ai-result" aria-live="polite"></pre>
+        <label>Полная стоимость проекта<input class="admin-price" value="${esc(order.price_label)}" maxlength="160"></label>
+        <label>Предоплата и остаток<input class="admin-payment" value="${esc(order.payment_label)}" maxlength="240"></label>
         <label>Статус<select class="admin-status">${statuses.map((status)=>`<option ${status===order.status?"selected":""}>${status}</option>`).join("")}</select></label>
-        <button class="button button-light admin-save" type="button">Сохранить</button>
+        <button class="button button-light admin-save" type="button">Сохранить условия</button>
         <a class="admin-order-link" href="/order/${encodeURIComponent(order.code)}" target="_blank" rel="noreferrer">Открыть страницу заявки ↗</a>
       </article>`;
   }).join("");
