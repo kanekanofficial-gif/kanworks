@@ -16,7 +16,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&family=Unbounded:wght@400;500;600;700;800&family=Berkshire+Swash&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -27,6 +27,7 @@
     <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav" aria-label="Главная навигация">
       <a href="#services">Услуги</a>
+      <a href="#portfolio">Портфолио</a>
       <a href="#about">О подходе</a>
       <a href="#process">Как работаем</a>
       <a class="nav-contact" href="https://t.me/KANEKANKAN" target="_blank" rel="noreferrer">Обсудить проект <span>↗</span></a>
@@ -72,6 +73,100 @@
         <article class="service-card reveal"><div class="service-top"><span>03</span><span class="service-icon">✳</span></div><h3>Telegram-боты</h3><p>Боты для автоматизации процессов, приёма заявок и взаимодействия с клиентами.</p><div class="service-tags"><span>Автоматизация</span><span>Заявки</span><span>Интеграции</span></div></article>
         <article class="service-card reveal"><div class="service-top"><span>04</span><span class="service-icon">＋</span></div><h3>Доработка проектов</h3><p>Исправление ошибок, новые функции, обновление интерфейса и развитие существующего сайта.</p><div class="service-tags"><span>Поддержка</span><span>Новые функции</span><span>Оптимизация</span></div></article>
       </div>
+    </section>
+
+    <section class="portfolio section-wrap" id="portfolio">
+      <div class="section-heading reveal">
+        <div><div class="section-kicker">03 / ИЗБРАННЫЕ ПРОЕКТЫ</div><h2>Работы<span class="muted">.</span></h2></div>
+        <p>Реальные проекты и отдельные<br>демонстрационные разработки.</p>
+      </div>
+      <div class="work-grid">
+        <article class="work-card work-card-featured reveal">
+          <div class="work-preview work-preview-kanworks" aria-label="Схематичное превью сайта KANWORKS">
+            <div class="kw-preview-top"><span class="kw-preview-brand"><b>K</b> KANWORKS</span><span>WEB / DIGITAL</span><span>2026</span></div>
+            <div class="kw-preview-body"><div class="kw-preview-copy"><span>INDEPENDENT DIGITAL STUDIO</span><strong>Идеи становятся<br><i>цифровыми</i><br>решениями.</strong><div class="kw-preview-button">ВЫБРАТЬ УСЛУГУ&nbsp; ↗</div></div><div class="kw-preview-orbit"><span>K</span><i></i><b></b></div></div>
+            <div class="kw-preview-bottom"><span>WEBSITE + ORDER SYSTEM</span><span>01 — 05</span></div>
+          </div>
+          <div class="work-copy">
+            <div class="work-meta"><span>01 / DIGITAL STUDIO</span><span class="work-status">СОБСТВЕННЫЙ ПРОЕКТ</span></div>
+            <h3>KANWORKS</h3>
+            <p>Сайт цифровой студии и система приёма заказов. Многонаправленная заявка, персональные ссылки на заказы и защищённый доступ к подробностям.</p>
+            <div class="work-tags"><span>Frontend</span><span>Node.js API</span><span>PostgreSQL</span><span>Responsive UI</span></div>
+            <div class="work-links"><a href="https://kanworks.ru/" target="_blank" rel="noopener noreferrer">Открыть проект <span>↗</span></a><a href="https://github.com/kanekanofficial-gif/kanworks" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a></div>
+          </div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-preview work-preview-viona" aria-label="Схематичное превью интерфейса VIONA">
+            <div class="viona-device"><div class="viona-screen"><div class="viona-top"><span>VIONA</span><span>⌕　☰</span></div><div class="viona-hero"><small>DISCOVER SOMETHING NEW</small><b>Твой мир<br>в одном месте.</b></div><div class="viona-row"><span>Популярное</span><span>Смотреть всё ↗</span></div><div class="viona-products"><i></i><i></i><i></i></div><div class="viona-tabs"><span>⌂</span><span>◫</span><span>♡</span><span>◎</span></div></div></div>
+            <div class="viona-glow"></div>
+          </div>
+          <div class="work-copy">
+            <div class="work-meta"><span>02 / WEB APPLICATION</span><span>ПРОТОТИП</span></div>
+            <h3>VIONA</h3>
+            <p>Адаптивный прототип цифрового маркетплейса: каталог, поиск, фильтры, форма заявки и базовая интеграция Telegram Mini App SDK.</p>
+            <div class="work-tags"><span>Node.js</span><span>Express</span><span>Telegram SDK</span></div>
+            <div class="work-links"><a href="https://github.com/kanekanofficial-gif/viona" target="_blank" rel="noopener noreferrer">Репозиторий <span>↗</span></a></div>
+          </div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-preview work-preview-observatory" aria-label="Схематичное превью погодной панели OBSERVATORY">
+            <div class="demo-window"><div class="demo-window-top"><span>OBSERVATORY / WEATHER</span><span>LIVE DATA</span></div><div class="weather-main"><div><small>ПЕТРОПАВЛОВСК-КАМЧАТСКИЙ</small><strong>+12°</strong><span>Переменная облачность</span></div><div class="weather-sun">◉</div></div><div class="weather-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="weather-days"><span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span></div></div>
+          </div>
+          <div class="work-copy">
+            <div class="work-meta"><span>03 / DATA & API</span><span>ДЕМО-ПРОЕКТ</span></div>
+            <h3>OBSERVATORY</h3>
+            <p>Погодная панель с данными Open-Meteo, отображением прогноза и обработкой ошибок API.</p>
+            <div class="work-tags"><span>REST API</span><span>JavaScript</span><span>Open-Meteo</span></div>
+            <div class="work-links"><a href="https://kanekanofficial-gif.github.io/PORTFOLIO/projects/observatory.html" target="_blank" rel="noopener noreferrer">Открыть демо <span>↗</span></a><a href="https://github.com/kanekanofficial-gif/PORTFOLIO" target="_blank" rel="noopener noreferrer">Исходный код <span>↗</span></a></div>
+          </div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-preview work-preview-flow" aria-label="Схематичное превью доски задач FLOW">
+            <div class="flow-board"><div class="flow-board-top"><span>FLOW / PROJECT BOARD</span><span>•••</span></div><div class="flow-columns"><div><small>TO DO</small><i></i><i></i></div><div><small>IN PROGRESS</small><i></i><i></i></div><div><small>DONE</small><i></i></div></div></div>
+          </div>
+          <div class="work-copy">
+            <div class="work-meta"><span>04 / PRODUCTIVITY</span><span>ДЕМО-ПРОЕКТ</span></div>
+            <h3>FLOW</h3>
+            <p>Интерактивная доска задач с перетаскиванием карточек, поиском и локальным сохранением данных.</p>
+            <div class="work-tags"><span>JavaScript</span><span>Drag & Drop</span><span>localStorage</span></div>
+            <div class="work-links"><a href="https://kanekanofficial-gif.github.io/PORTFOLIO/projects/flow.html" target="_blank" rel="noopener noreferrer">Открыть демо <span>↗</span></a><a href="https://github.com/kanekanofficial-gif/PORTFOLIO" target="_blank" rel="noopener noreferrer">Исходный код <span>↗</span></a></div>
+          </div>
+        </article>
+        <article class="work-card reveal">
+          <div class="work-preview work-preview-prism" aria-label="Схематичное превью 3D-сцены PRISM">
+            <div class="prism-scene"><div class="prism-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>INTERACTIVE 3D / PRISM</span></div>
+          </div>
+          <div class="work-copy">
+            <div class="work-meta"><span>05 / INTERACTIVE GRAPHICS</span><span>ДЕМО-ПРОЕКТ</span></div>
+            <h3>PRISM</h3>
+            <p>Интерактивная 3D-сцена с управлением вращением, масштабом и каркасным отображением.</p>
+            <div class="work-tags"><span>CSS 3D</span><span>Pointer Events</span><span>Interaction</span></div>
+            <div class="work-links"><a href="https://kanekanofficial-gif.github.io/PORTFOLIO/projects/prism.html" target="_blank" rel="noopener noreferrer">Открыть демо <span>↗</span></a><a href="https://github.com/kanekanofficial-gif/PORTFOLIO" target="_blank" rel="noopener noreferrer">Исходный код <span>↗</span></a></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="bot-portfolio">
+        <div class="section-kicker">06 / AUTOMATION & BOTS</div>
+        <div class="bot-grid">
+          <article class="bot-card"><span>TELEGRAM / CRM</span><h3>LEADFLOW</h3><p>CRM для заявок: сбор лидов, статусы и управление обращениями.</p><a href="https://github.com/kanekanofficial-gif/leadflow-bot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
+          <article class="bot-card"><span>DISCORD / MODERATION</span><h3>WARDEN</h3><p>Модерация Discord-сервера, антиспам и инструменты администрирования.</p><a href="https://github.com/kanekanofficial-gif/warden-bot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
+          <article class="bot-card"><span>TELEGRAM / BOOKING</span><h3>APPOINT</h3><p>Запись на услуги, выбор свободного времени и управление бронированиями.</p><a href="https://github.com/kanekanofficial-gif/appoint-bot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
+          <article class="bot-card"><span>TELEGRAM / MARKETPLACE</span><h3>MARKETPLACE</h3><p>Каталог, корзина и оформление заказов прямо в Telegram.</p><a href="https://github.com/kanekanofficial-gif/marketplace-bot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
+          <article class="bot-card"><span>TELEGRAM / SUPPORT</span><h3>SUPPORT DESK</h3><p>Тикеты поддержки с приоритетами, статусами и ответами администратора.</p><a href="https://github.com/kanekanofficial-gif/support-desk-bot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
+          <article class="bot-card"><span>TELEGRAM / MONITORING</span><h3>MONITORING</h3><p>Проверка доступности сайтов, история откликов и уведомления об ошибках.</p><a href="https://github.com/kanekanofficial-gif/monitoring-bot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
+        </div>
+      </div>
+      <div class="font-showcase">
+        <div class="section-kicker">07 / TYPE STUDIES</div>
+        <div class="font-grid">
+          <div class="font-card font-pixel"><span>SILKSCREEN / PIXEL</span><strong>PIXEL MODE</strong><small>Пиксельный характер</small></div>
+          <div class="font-card font-heavy"><span>UNBOUNDED / DISPLAY</span><strong>BUILD WHAT MATTERS</strong><small>Строгий жирный</small></div>
+          <div class="font-card font-curly"><span>BERKSHIRE SWASH / SCRIPT</span><strong>Creative details</strong><small>Декоративный акцент</small></div>
+          <div class="font-card font-tech"><span>IBM PLEX MONO / TECH</span><strong>0101 / SYSTEM</strong><small>Технический моноширинный</small></div>
+        </div>
+      </div>
+      <p class="work-disclaimer reveal">OBSERVATORY, FLOW и PRISM — демонстрационные проекты, созданные для показа отдельных технических возможностей, а не коммерческие заказы. Превью в карточках схематичные.</p>
     </section>
 
     <section class="statement section-wrap reveal">
