@@ -297,3 +297,12 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 @media(max-width:900px){.architecture-panel{flex-wrap:wrap}.arch-node{width:140px}.arch-branches{flex-basis:100%;flex-direction:row;justify-content:center}.arch-branch{flex:1;max-width:250px}.arch-branch>i{display:none}}
 @media(max-width:560px){.portfolio-toolbar{align-items:flex-start;flex-direction:column}.portfolio-count{align-self:flex-end}.case-body,.code-grid{grid-template-columns:1fr}.architecture-panel{flex-direction:column;gap:9px;padding:22px 14px}.arch-node{width:100%;max-width:280px;min-height:auto}.arch-connector{height:28px;flex:none}.arch-connector:before{width:1px;height:18px}.arch-connector i{left:calc(50% - 3px);animation-name:arch-flow-y}.arch-branches{width:100%;flex-direction:column;align-items:center}.arch-branch{width:100%;max-width:280px;flex-direction:column}.arch-branch>i{display:block;width:1px;height:14px}.arch-branch>i:after{left:-2px;animation-name:arch-flow-y}}@keyframes arch-flow-y{from{transform:translateY(0);opacity:.2}to{transform:translateY(18px);opacity:.2}}
 @media(prefers-reduced-motion:reduce){.portfolio-filter,.case-body,.case-details summary span,.arch-connector i,.arch-branch>i:after{animation:none!important;transition:none!important}}
+
+
+/* Typography is used throughout the interface, not presented as a font showcase. */
+:root{--font-pixel:"Silkscreen",monospace;--font-heavy:"Unbounded","Manrope",sans-serif;--font-curly:"Berkshire Swash",cursive;--font-tech:"IBM Plex Mono","DM Mono",monospace}
+.section-kicker,.eyebrow{font-family:var(--font-pixel);font-size:9px;letter-spacing:.04em}
+.hero h1,.section-heading h2,.intro h2{font-family:var(--font-heavy);font-weight:600;letter-spacing:-.075em}
+.statement p span{font-family:var(--font-curly);font-weight:400;font-size:1.08em;letter-spacing:0}
+.work-meta,.work-tags,.hero-bottom,.art-label,.art-index,.process-number,.checkout-section-head>span:first-child{font-family:var(--font-tech)}
+@media(max-width:700px){.hero h1,.section-heading h2,.intro h2{letter-spacing:-.07em}.section-kicker,.eyebrow{font-size:8px}}
