@@ -43,11 +43,46 @@ function renderOrders(orders) {
       </article>`;
   }).join("");
 
+  list.querySelectorAll(".admin-ai-estimate").forEach((button) => button.addEventListener("click", async () => {
+    const card = button.closest(".admin-order");
+    const resultBox = card.querySelector(".admin-ai-result");
+    button.disabled = true;
+    button.textContent = "ИИ анализирует ТЗ…";
+    resultBox.textContent = "ИИ получает только описание проекта и сроки, без имени и Telegram заказчика.";
+    try {
+      const path = "/api/admin/orders/" + encodeURIComponent(card.dataset.code) + "/estimate";
+      const data = await request(path, { method:"POST", body:"{}" });
+      const e = data.estimate;
+      const rub = (value) => new Intl.NumberFormat("ru-RU").format(Number(value) || 0) + " ₽";
+      card.querySelector(".admin-price").value = "Полная стоимость проекта: " + rub(e.totalRub);
+      card.querySelector(".admin-payment").value = "Предоплата: " + e.prepaymentPercent + "% (" + rub(e.prepaymentRub) + "); остаток: " + rub(e.remainingRub);
+      const output = [];
+      output.push("ПОЛНАЯ СТОИМОСТЬ ПРОЕКТА: " + rub(e.totalRub));
+      output.push("РЕКОМЕНДУЕМАЯ ПРЕДОПЛАТА: " + e.prepaymentPercent + "% — " + rub(e.prepaymentRub));
+      output.push("ОСТАТОК: " + rub(e.remainingRub));
+      output.push("", "РАСЧЁТ ПО УСЛУГАМ:");
+      (e.breakdown || []).forEach((x) => output.push(x.service + ": " + rub(x.priceRub) + " — " + x.reason));
+      output.push("", "СРОКИ: " + (e.timeline || "не определены"));
+      output.push("УВЕРЕННОСТЬ: " + e.confidence);
+      output.push("", "ОБОСНОВАНИЕ: " + (e.explanation || "не указано"));
+      output.push("", "ДОПУЩЕНИЯ:");
+      (e.assumptions || []).forEach((x) => output.push("• " + x));
+      output.push("", "РИСКИ:");
+      (e.risks || []).forEach((x) => output.push("• " + x));
+      output.push("", "НУЖНО УТОЧНИТЬ:");
+      (e.questions || []).forEach((x) => output.push("• " + x));
+      output.push("", e.disclaimer);
+      if (!e.minimumPricesConfigured) output.push("", "ВНИМАНИЕ: не заданы минимальные цены для: " + e.minimumPricesMissingFor.join(", ") + ".");
+      resultBox.textContent = output.join("\n");
+      message.textContent = "Оценка готова. Проверь полную стоимость и предоплату, затем нажми «Сохранить условия».";
+    } catch (error) { resultBox.textContent = error.message || "Не удалось получить оценку."; }
+    finally { button.disabled = false; button.textContent = "Повторить оценку ИИ ↗"; }
+  }));
   list.querySelectorAll(".admin-save").forEach((button) => button.addEventListener("click", async () => {
     const card = button.closest(".admin-order");
     button.disabled = true;
     try {
-      await request(`/api/admin/orders/${encodeURIComponent(card.dataset.code)}`, { method:"PATCH", body:JSON.stringify({ status:card.querySelector(".admin-status").value, priceLabel:card.querySelector(".admin-price").value }) });
+      await request(`/api/admin/orders/${encodeURIComponent(card.dataset.code)}`, { method:"PATCH", body:JSON.stringify({ status:card.querySelector(".admin-status").value, priceLabel:card.querySelector(".admin-price").value, paymentLabel:card.querySelector(".admin-payment").value }) });
       message.textContent = "Изменения сохранены.";
     } catch (error) { message.textContent = error.message; }
     finally { button.disabled = false; }
