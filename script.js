@@ -263,7 +263,7 @@ form?.addEventListener("submit", async (event) => {
         : (result.error || "Не удалось сохранить заявку.");
       throw new Error(message);
     }
-    const message = `Привет! Хочу оставить заявку на KANWORKS.\\n${result.url}`;
+    const message = `Привет! Хочу оставить заявку на KANWORKS.\n${result.url}`;
     const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
     statusLine.textContent = "Проверка пройдена. Заявка сохранена.";
     finishSubmitTransition(() => {
