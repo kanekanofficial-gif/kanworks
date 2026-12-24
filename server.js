@@ -396,8 +396,9 @@ app.patch("/api/admin/orders/:code", adminLimiter, databaseRequired, requireAdmi
     const { rows } = await pool.query(`
       UPDATE orders SET status = $2,
         price_label = CASE WHEN $3 = '' THEN price_label ELSE $3 END,
+        payment_label = CASE WHEN $4 = '' THEN payment_label ELSE $4 END,
         updated_at = NOW()
-      WHERE code = $1 RETURNING code, status, price_label, updated_at
+      WHERE code = $1 RETURNING code, status, price_label, payment_label, updated_at
     `, [code, status, price, payment]);
     if (!rows[0]) return res.status(404).json({ error: "Заявка не найдена." });
     res.json(rows[0]);
