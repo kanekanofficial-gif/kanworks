@@ -69,6 +69,36 @@ const allowedServices = new Set([
 ]);
 const allowedFormats = new Set(["GLB", "glTF", "FBX", "OBJ", "STL", "PLY", "3MF"]);
 const allowedStatuses = new Set(["Новая", "В работе", "Ожидает ответа", "Завершена", "Отменена"]);
+const aiEstimateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Слишком много AI-оценок. Попробуйте позже." }
+});
+const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
+const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+const CLOUDFLARE_AI_MODEL = process.env.CLOUDFLARE_AI_MODEL || "@cf/zai-org/glm-4.7-flash";
+function getMinimumPrices() {
+  try {
+    const value = JSON.parse(process.env.KANWORKS_MINIMUM_PRICES || "{}");
+    return Object.fromEntries([...allowedServices].map((service) => {
+      const amount = Number(value[service]);
+      return [service, Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 0];
+    }));
+  } catch {
+    return Object.fromEntries([...allowedServices].map((service) => [service, 0]));
+  }
+}
+function parseAiJson(value) {
+  const raw = typeof value === "string" ? value : JSON.stringify(value);
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("AI вернул ответ без JSON.");
+  return JSON.parse(cleaned.slice(start, end + 1));
+}
+
 
 function text(value, max = 3000) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -258,10 +288,109 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
   }
 });
 
+
+app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired, requireAdmin, async (req, res) => {
+  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+    return res.status(503).json({ error: "Cloudflare Workers AI не настроен в переменных окружения Render." });
+  }
+  const code = text(req.params.code, 24);
+  if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
+  try {
+    const order = await findOrder(code);
+    if (!order) return res.status(404).json({ error: "Заявка не найдена." });
+    const items = Array.isArray(order.items) && order.items.length
+      ? order.items
+      : [{ service: order.service, details: order.details, references: order.references_text }];
+    const minimumPrices = getMinimumPrices();
+    const missingMinimums = items.filter((item) => !minimumPrices[item.service]).map((item) => item.service);
+    const minimumTotal = items.reduce((sum, item) => sum + (minimumPrices[item.service] || 0), 0);
+    // Customer identity and Telegram contact are deliberately excluded from the AI request.
+    const projectBrief = {
+      services: items.map((item) => ({
+        service: item.service,
+        task: text(item.details, 3000),
+        references: text(item.references, 1000),
+        modelReady: text(item.modelReady, 100),
+        modelFormats: Array.isArray(item.modelFormats) ? item.modelFormats : [],
+        modelBehavior: text(item.modelBehavior, 1500)
+      })),
+      desiredDeadline: text(order.deadline, 160),
+      minimumPricesRub: minimumPrices,
+      minimumTotalRub: minimumTotal,
+      minimumPricesMissingFor: missingMinimums
+    };
+    const prompt = [
+      "Оцени стоимость разработки проекта для независимого разработчика KANWORKS в российских рублях.",
+      "Верни только валидный JSON без Markdown с полями:",
+      "{\"totalRub\": number, \"breakdown\":[{\"service\":string,\"priceRub\":number,\"reason\":string}], \"prepaymentPercent\": number, \"prepaymentRub\": number, \"remainingRub\": number, \"timeline\": string, \"assumptions\":[string], \"risks\":[string], \"questions\":[string], \"confidence\":\"low\"|\"medium\"|\"high\", \"explanation\":string}.",
+      "Учитывай весь объём ТЗ, интеграции, сложность, подготовку материалов, неопределённость и срочность.",
+      "Сумма totalRub должна быть полной стоимостью ВСЕГО проекта, а не предоплатой или ценой за этап.",
+      "Минимальные цены — обязательный нижний порог. Если для услуги минимум равен 0, считай минимум неизвестным и прямо укажи это в assumptions; не выдумывай опубликованную цену.",
+      "Предоплата должна быть обоснована объёмом риска и этапностью; предложи разумный процент в диапазоне 10–50%, округли сумму до целых рублей.",
+      "Не обещай гарантированные сроки и результат. Если данных мало, снижай confidence и перечисли вопросы.",
+      "Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
+      "Данные проекта: " + JSON.stringify(projectBrief)
+    ].join("\n");
+    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURIComponent(CLOUDFLARE_AI_MODEL)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [
+        { role: "system", content: "Ты аккуратный технический оценщик проектов. Не придумывай факты и цены сайта. Возвращай только JSON." },
+        { role: "user", content: prompt }
+      ] }),
+      signal: AbortSignal.timeout(45000)
+    });
+    const upstreamData = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || upstreamData.success === false) {
+      console.error("Cloudflare AI failed:", upstream.status, JSON.stringify(upstreamData.errors || []).slice(0, 1000));
+      return res.status(502).json({ error: upstream.status === 429 ? "Дневная квота или лимит Cloudflare AI исчерпаны. Попробуйте позже." : "Cloudflare AI временно не смог выполнить оценку." });
+    }
+    const rawAnswer = upstreamData.result?.response
+      ?? upstreamData.result?.choices?.[0]?.message?.content
+      ?? upstreamData.result?.output_text;
+    const ai = parseAiJson(rawAnswer);
+    const safeBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown.slice(0, 5).map((part) => ({
+      service: text(part.service, 80),
+      priceRub: Math.max(0, Math.round(Number(part.priceRub) || 0)),
+      reason: text(part.reason, 500)
+    })) : [];
+    const aiTotal = Math.max(0, Math.round(Number(ai.totalRub) || 0));
+    const totalRub = Math.max(aiTotal, minimumTotal);
+    const prepaymentPercent = Math.min(50, Math.max(10, Math.round(Number(ai.prepaymentPercent) || 30)));
+    const prepaymentRub = Math.min(totalRub, Math.round(totalRub * prepaymentPercent / 100));
+    const remainingRub = totalRub - prepaymentRub;
+    const estimate = {
+      currency: "RUB",
+      totalRub,
+      minimumTotalRub: minimumTotal,
+      minimumPricesRub: minimumPrices,
+      minimumPricesMissingFor: missingMinimums,
+      minimumPricesConfigured: missingMinimums.length === 0,
+      breakdown: safeBreakdown,
+      prepaymentPercent,
+      prepaymentRub,
+      remainingRub,
+      timeline: text(ai.timeline, 300),
+      assumptions: Array.isArray(ai.assumptions) ? ai.assumptions.slice(0, 8).map((v) => text(v, 300)) : [],
+      risks: Array.isArray(ai.risks) ? ai.risks.slice(0, 8).map((v) => text(v, 300)) : [],
+      questions: Array.isArray(ai.questions) ? ai.questions.slice(0, 8).map((v) => text(v, 300)) : [],
+      confidence: ["low", "medium", "high"].includes(ai.confidence) ? ai.confidence : "low",
+      explanation: text(ai.explanation, 1200),
+      disclaimer: "Предварительная оценка ИИ. Проверьте расчёт и утвердите полную стоимость и предоплату вручную."
+    };
+    res.set("Cache-Control", "no-store");
+    return res.json({ estimate });
+  } catch (error) {
+    console.error("AI estimate failed:", error.message);
+    return res.status(502).json({ error: "Не удалось получить оценку ИИ. Проверьте настройки Cloudflare и попробуйте позже." });
+  }
+});
+
 app.patch("/api/admin/orders/:code", adminLimiter, databaseRequired, requireAdmin, async (req, res) => {
   const code = text(req.params.code, 24);
   const status = text(req.body?.status, 40);
   const price = text(req.body?.priceLabel, 160);
+  const payment = text(req.body?.paymentLabel, 240);
   if (!allowedStatuses.has(status)) return res.status(400).json({ error: "Недопустимый статус." });
   try {
     const { rows } = await pool.query(`
@@ -269,7 +398,7 @@ app.patch("/api/admin/orders/:code", adminLimiter, databaseRequired, requireAdmi
         price_label = CASE WHEN $3 = '' THEN price_label ELSE $3 END,
         updated_at = NOW()
       WHERE code = $1 RETURNING code, status, price_label, updated_at
-    `, [code, status, price]);
+    `, [code, status, price, payment]);
     if (!rows[0]) return res.status(404).json({ error: "Заявка не найдена." });
     res.json(rows[0]);
   } catch (error) {
