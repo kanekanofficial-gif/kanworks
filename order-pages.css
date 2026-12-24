@@ -97,3 +97,22 @@ body.dialog-open{overflow:hidden}
 @media(max-width:760px){.checkout-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-details-grid{grid-template-columns:1fr}.checkout-bottom{grid-template-columns:1fr}.checkout-bottom .price-note,.checkout-bottom .dialog-submit,.checkout-bottom .form-hint{grid-column:1;grid-row:auto}.checkout-bottom .dialog-submit{width:100%}}
 @media(max-width:560px){.private-page{margin-top:25px}.private-panel{margin-top:28px;padding:22px 18px}.admin-login{grid-template-columns:1fr}.detail-row{grid-template-columns:1fr;gap:6px}.admin-order-link{margin-left:0;display:block}.dialog-shell{padding:26px 18px 54px}.dialog-close{top:12px;right:12px;width:40px;height:40px}.checkout-header{padding-right:44px}.checkout-header h2{font-size:47px}.checkout-service-grid{grid-template-columns:1fr}.checkout-service{min-height:132px}.form-row{grid-template-columns:1fr}.checkout-section-head h3{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.checkout-service,.dialog-close{transition:none}.checkout-spinner{animation:none}}
+
+
+/* Admin AI estimate output */
+.admin-ai-result {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 520px;
+  overflow: auto;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  color: #e8e8e8;
+  background: rgba(255,255,255,.035);
+  font: 13px/1.65 "DM Mono", monospace;
+}
+.admin-ai-result:empty { display: none; }
+.admin-ai-estimate { margin-top: 16px; }
