@@ -335,12 +335,14 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       "Оцени стоимость разработки проекта для независимого разработчика KANWORKS в российских рублях.",
       "Верни только валидный JSON без Markdown с полями:",
       "{\"totalRub\": number, \"breakdown\":[{\"service\":string,\"priceRub\":number,\"reason\":string}], \"prepaymentPercent\": number, \"prepaymentRub\": number, \"remainingRub\": number, \"timeline\": string, \"assumptions\":[string], \"risks\":[string], \"questions\":[string], \"confidence\":\"low\"|\"medium\"|\"high\", \"explanation\":string}.",
-      "Учитывай весь объём ТЗ, интеграции, сложность, подготовку материалов, неопределённость и срочность.",
-      "Сумма totalRub должна быть полной стоимостью ВСЕГО проекта, а не предоплатой или ценой за этап.",
-      "Минимальные цены — обязательный нижний порог. Если для услуги минимум равен 0, считай минимум неизвестным и прямо укажи это в assumptions; не выдумывай опубликованную цену.",
-      "Предоплата должна быть обоснована объёмом риска и этапностью; предложи разумный процент в диапазоне 10–50%, округли сумму до целых рублей.",
-      "Не обещай гарантированные сроки и результат. Если данных мало, снижай confidence и перечисли вопросы.",
-      "Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
+      "Работай как технический сметчик KANWORKS: внимательно прочитай каждое ТЗ и оцени фактический объём работ, а не просто повторяй минимальную цену.",
+      "totalRub — полная стоимость всего заказа целиком, включая все выбранные услуги, интеграции, настройку, тестирование и необходимые работы. Не путай её с предоплатой или стоимостью одного этапа.",
+      "Для каждой услуги рассчитай отдельную строку breakdown с ценой и коротким обоснованием. Сумма строк должна соответствовать общей стоимости проекта.",
+      "Минимальные цены обязательны и применяются отдельно к каждой выбранной услуге. Цена услуги не может быть ниже её минимума; общая стоимость не может быть ниже суммы минимумов всех выбранных услуг.",
+      "Минимумы KANWORKS в RUB: сайты — 2500; веб-приложения — 25000; Telegram-боты — 4000; доработка проектов — 1500; 3D-модель на сайте — 1235. Эти значения — нижние пороги, а не готовая цена любого заказа.",
+      "Предоплата всегда составляет ровно 30% от полной стоимости. Рассчитай prepaymentRub как 30% от totalRub, округлив до целого рубля. remainingRub = totalRub - prepaymentRub. Не предлагай другой процент.",
+      "Если ТЗ неполное, не выдумывай требования: укажи допущения, риски, вопросы и низкую уверенность. Не занижай цену ради привлекательности.",
+      "Не обещай гарантированные сроки и результат. Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
       "Данные проекта: " + JSON.stringify(projectBrief)
     ].join("\n");
     const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURIComponent(CLOUDFLARE_AI_MODEL)}`, {
@@ -367,9 +369,11 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       reason: text(part.reason, 500)
     })) : [];
     const aiTotal = Math.max(0, Math.round(Number(ai.totalRub) || 0));
-    const totalRub = Math.max(aiTotal, minimumTotal);
-    const prepaymentPercent = Math.min(50, Math.max(10, Math.round(Number(ai.prepaymentPercent) || 30)));
-    const prepaymentRub = Math.min(totalRub, Math.round(totalRub * prepaymentPercent / 100));
+    const breakdownTotal = safeBreakdown.reduce((sum, part) => sum + part.priceRub, 0);
+    const totalRub = Math.max(aiTotal, breakdownTotal, minimumTotal);
+    // Keep payment math deterministic on the server: 30% upfront, the exact remainder after approval.
+    const prepaymentPercent = 30;
+    const prepaymentRub = Math.min(totalRub, Math.round(totalRub * 0.30));
     const remainingRub = totalRub - prepaymentRub;
     const estimate = {
       currency: "RUB",
