@@ -152,6 +152,18 @@ async function initializeDatabase() {
   await pool.query("SELECT 1");
 }
 
+app.get("/api/pricing", (_req, res) => {
+  const minimumPrices = getMinimumPrices();
+  res.set("Cache-Control", "public, max-age=300");
+  res.json({
+    currency: "RUB",
+    services: [...allowedServices].map((service) => ({
+      name: service,
+      minimumPrice: minimumPrices[service] || null
+    }))
+  });
+});
+
 app.get("/healthz", async (_req, res) => {
   let database = false;
   if (pool) {
