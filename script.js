@@ -265,7 +265,13 @@ form?.addEventListener("submit", async (event) => {
     }
     const message = `Привет! Хочу оставить заявку на KANWORKS.\n${result.url}`;
     const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
-    statusLine.textContent = "Проверка пройдена. Заявка сохранена.";
+    const quote = result.estimate;
+    if (quote) {
+      const rub = (value) => Math.round(Number(value) || 0).toLocaleString("ru-RU");
+      statusLine.textContent = `Проверка пройдена. Предварительная стоимость: ${rub(quote.totalRub)} ₽. Предоплата 30%: ${rub(quote.prepaymentRub)} ₽. Остаток: ${rub(quote.remainingRub)} ₽. Итог подтвердится после проверки проекта.`;
+    } else {
+      statusLine.textContent = "Проверка пройдена. Заявка сохранена; стоимость уточняется.";
+    }
     finishSubmitTransition(() => {
       if (telegramTab && !telegramTab.closed) {
         telegramTab.location.href = telegramUrl;
