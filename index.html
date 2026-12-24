@@ -206,33 +206,48 @@
         <article class="bot-card reveal">
           <div class="bot-topline"><span>TELEGRAM / CRM</span><span>BOT CONCEPT 01</span></div>
           <div class="bot-visual bot-visual-crm"><div class="bot-chat"><div class="bot-chat-head"><i></i><span>LEADFLOW BOT</span><b>•••</b></div><div class="bot-msg bot-msg-in">Новая заявка с сайта</div><div class="bot-msg bot-msg-out">Принято. Назначаю ответственного.</div><div class="bot-chip-row"><i>Новые · 12</i><i>В работе · 08</i></div></div></div>
-          <div class="bot-card-copy"><div class="work-meta"><span>ЗАЯВКИ И CRM</span><span>КОНЦЕПТ</span></div><h3>LEADFLOW</h3><p>Telegram-бот для приёма заявок, распределения между менеджерами, статусов, уведомлений и выгрузки отчётов.</p><div class="work-tags"><span>Python</span><span>PostgreSQL</span><span>Role-based access</span><span>Webhook</span></div><div class="bot-code"><div class="bot-code-head"><span>handlers/leads.py</span><span>PY</span></div><pre><code>async def assign_lead(lead, team):
+          <div class="bot-card-copy"><div class="work-meta"><span>ЗАЯВКИ И CRM</span><span>КОНЦЕПТ</span></div><h3>LEADFLOW</h3><p>Telegram-бот для приёма заявок, распределения между менеджерами, статусов, уведомлений и выгрузки отчётов.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Lead workflow</span></div><div class="bot-code"><div class="bot-code-head"><span>src/handlers/leads.ts</span><span>PY</span></div><pre><code>async def assign_lead(lead, team):
     manager = await team.next_available()
     await lead.assign(manager)
     await notify(manager, lead.summary)
-    await audit.log("lead.assigned", lead.id)</code></pre><span class="code-fade">···</span></div><span class="bot-repo-note">Архитектурная концепция · репозиторий готовится</span></div>
+    await audit.log("lead.assigned", lead.id)</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/leadflow-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
         </article>
         <article class="bot-card reveal">
           <div class="bot-topline"><span>DISCORD / COMMUNITY</span><span>BOT CONCEPT 02</span></div>
           <div class="bot-visual bot-visual-discord"><div class="discord-panel"><div class="discord-side"><i></i><i></i><i></i></div><div class="discord-main"><div class="discord-head">SERVER CONTROL <span>● ONLINE</span></div><div class="discord-stat-row"><b>2,481<small>MEMBERS</small></b><b>18<small>ACTIVE CASES</small></b><b>99.8%<small>UPTIME</small></b></div><div class="discord-log"><i></i><i></i><i></i></div></div></div></div>
-          <div class="bot-card-copy"><div class="work-meta"><span>МОДЕРАЦИЯ И АНАЛИТИКА</span><span>КОНЦЕПТ</span></div><h3>WARDEN</h3><p>Discord-бот с системой модерации, журналом действий, настраиваемыми правилами, антиспамом и веб-панелью сервера.</p><div class="work-tags"><span>TypeScript</span><span>Discord.js</span><span>Redis</span><span>Dashboard</span></div><div class="bot-code"><div class="bot-code-head"><span>src/moderation/rules.ts</span><span>TS</span></div><pre><code>const policy = await rules.resolve(message);
+          <div class="bot-card-copy"><div class="work-meta"><span>МОДЕРАЦИЯ И АНАЛИТИКА</span><span>КОНЦЕПТ</span></div><h3>WARDEN</h3><p>Discord-бот с системой модерации, журналом действий, настраиваемыми правилами, антиспамом и веб-панелью сервера.</p><div class="work-tags"><span>TypeScript</span><span>discord.js</span><span>PostgreSQL</span><span>Anti-spam</span></div><div class="bot-code"><div class="bot-code-head"><span>src/moderation/rules.ts</span><span>TS</span></div><pre><code>const policy = await rules.resolve(message);
 const verdict = await moderation.inspect({
   message, policy, member: message.member
 });
 if (verdict.action !== "allow") {
   await moderation.apply(verdict);
   await cases.record(verdict);
-}</code></pre><span class="code-fade">···</span></div><span class="bot-repo-note">Архитектурная концепция · репозиторий готовится</span></div>
+}</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/warden-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
         </article>
         <article class="bot-card reveal">
           <div class="bot-topline"><span>TELEGRAM / BOOKINGS</span><span>BOT CONCEPT 03</span></div>
           <div class="bot-visual bot-visual-booking"><div class="booking-ui"><div class="booking-title">BOOKING / 2026</div><div class="booking-month">ДЕКАБРЬ <span>←　→</span></div><div class="booking-days"><i>ПН</i><i>ВТ</i><i>СР</i><i>ЧТ</i><i>ПТ</i><i>СБ</i><i>ВС</i><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b></div><div class="booking-confirm">ЗАПИСЬ ПОДТВЕРЖДЕНА <span>✓</span></div></div></div>
-          <div class="bot-card-copy"><div class="work-meta"><span>РАСПИСАНИЕ И ОПЛАТА</span><span>КОНЦЕПТ</span></div><h3>APPOINT</h3><p>Бот записи с календарём, часовыми слотами, напоминаниями, листом ожидания и синхронизацией с внешним календарём.</p><div class="work-tags"><span>Python</span><span>aiogram</span><span>PostgreSQL</span><span>Calendar API</span></div><div class="bot-code"><div class="bot-code-head"><span>booking/service.py</span><span>PY</span></div><pre><code>async with session.begin():
+          <div class="bot-card-copy"><div class="work-meta"><span>РАСПИСАНИЕ И ОПЛАТА</span><span>КОНЦЕПТ</span></div><h3>APPOINT</h3><p>Бот записи с календарём, часовыми слотами, напоминаниями, листом ожидания и синхронизацией с внешним календарём.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Booking slots</span></div><div class="bot-code"><div class="bot-code-head"><span>src/services/booking.ts</span><span>PY</span></div><pre><code>async with session.begin():
     slot = await slots.lock_for_update(slot_id)
     if not slot.is_available:
         raise SlotUnavailable()
     booking = await bookings.create(user, slot)
-    await reminders.schedule(booking)</code></pre><span class="code-fade">···</span></div><span class="bot-repo-note">Архитектурная концепция · репозиторий готовится</span></div>
+    await reminders.schedule(booking)</code></pre><span class="code-fade">···</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/appoint-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
+        </article>
+        <article class="bot-card reveal">
+          <div class="bot-topline"><span>TELEGRAM / MARKETPLACE</span><span>BOT PROJECT 04</span></div>
+          <div class="bot-visual bot-visual-market"><div class="market-ui"><div class="market-head">MARKET / CATALOG <b>⌕</b></div><div class="market-items"><i></i><i></i><i></i></div><div class="market-cart">CART <b>03 ITEMS</b></div></div></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>КАТАЛОГ И ЗАКАЗЫ</span><span>MVP</span></div><h3>MARKETPLACE</h3><p>Telegram-магазин с каталогом товаров, корзиной, оформлением и историей заказов, а также командами управления товарами.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Orders</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/marketplace-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
+        </article>
+        <article class="bot-card reveal">
+          <div class="bot-topline"><span>TELEGRAM / CUSTOMER CARE</span><span>BOT PROJECT 05</span></div>
+          <div class="bot-visual bot-visual-support"><div class="support-ui"><div class="support-head">SUPPORT DESK <b>●</b></div><div class="support-ticket"><small>TICKET #1042</small><strong>Не открывается заказ</strong><span>PRIORITY / HIGH</span></div><div class="support-state">IN PROGRESS <i></i></div></div></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>ТИКЕТЫ И ПОДДЕРЖКА</span><span>MVP</span></div><h3>SUPPORT DESK</h3><p>Система обращений через Telegram: создание тикетов, приоритеты, статусы, ответы администраторов и просмотр своих обращений.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>Ticketing</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/support-desk-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
+        </article>
+        <article class="bot-card reveal">
+          <div class="bot-topline"><span>TELEGRAM / INFRASTRUCTURE</span><span>BOT PROJECT 06</span></div>
+          <div class="bot-visual bot-visual-monitor"><div class="monitor-ui"><div class="monitor-head">SERVICE STATUS <b>LIVE</b></div><div class="monitor-line"><span>website.dev</span><strong>200 OK</strong><i></i></div><div class="monitor-line"><span>api.service</span><strong>200 OK</strong><i></i></div><div class="monitor-latency">LATENCY <b>084 ms</b></div></div></div>
+          <div class="bot-card-copy"><div class="work-meta"><span>МОНИТОРИНГ ДОСТУПНОСТИ</span><span>MVP</span></div><h3>MONITORING</h3><p>Мониторинг сайтов и HTTP(S)-эндпоинтов с проверкой доступности, измерением задержки, историей результатов и уведомлениями при смене состояния.</p><div class="work-tags"><span>TypeScript</span><span>grammY</span><span>PostgreSQL</span><span>HTTP checks</span></div><a class="bot-repo-link" href="https://github.com/kanekanofficial-gif/monitoring-bot" target="_blank" rel="noopener noreferrer">GitHub · исходный код ↗</a></div>
         </article>
       </div>
       <div class="section-heading portfolio-subheading reveal">
