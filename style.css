@@ -150,7 +150,7 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 .intro-content h2{max-width:720px;text-wrap:balance}.intro-content p{max-width:390px}
 .service-icon svg,.checkout-service-icon svg{width:22px;height:22px;display:block}
 .submit-transition{z-index:2000}
-.submit-transition .drop-body-group{transform-origin:center;opacity:1}
+
 .submit-transition .transition-caption{font-family:"DM Mono",monospace;letter-spacing:.16em}
 @media(max-width:560px){.dialog-close{top:16px;right:16px}.intro-content{grid-template-columns:1fr;gap:22px}.intro-content p{max-width:500px}}
 
