@@ -76,9 +76,45 @@ const aiEstimateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Слишком много AI-оценок. Попробуйте позже." }
 });
-const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
-const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
-const CLOUDFLARE_AI_MODEL = process.env.CLOUDFLARE_AI_MODEL || "@cf/zai-org/glm-4.7-flash";
+const HELI_API_KEY = process.env.HELI_API_KEY;
+const HELI_MODEL = process.env.HELI_MODEL || "z-ai/glm-5.3:free";
+
+async function requestHeli(messages, timeoutMs = 60000) {
+  if (!HELI_API_KEY) throw new Error("HELI_API_NOT_CONFIGURED");
+
+  const upstream = await fetch("https://getheli.ru/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${HELI_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: HELI_MODEL,
+      messages,
+      stream: false
+    }),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+
+  const data = await upstream.json().catch(() => ({}));
+  if (!upstream.ok) {
+    console.error("Heli API failed:", upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
+    throw new Error(upstream.status === 429 ? "HELI_RATE_LIMITED" : "HELI_API_REQUEST_FAILED");
+  }
+
+  const messageContent = data.choices?.[0]?.message?.content;
+  const raw = typeof messageContent === "string"
+    ? messageContent
+    : Array.isArray(messageContent)
+      ? messageContent.map((part) => typeof part?.text === "string" ? part.text : "").join("")
+      : "";
+
+  if (!raw.trim()) {
+    console.error("Heli returned an empty or unsupported response:", JSON.stringify(data).slice(0, 1000));
+    throw new Error("HELI_RESPONSE_INVALID");
+  }
+  return raw;
+}
 function getMinimumPrices() {
   try {
     const value = JSON.parse(process.env.KANWORKS_MINIMUM_PRICES || "{}");
@@ -181,8 +217,8 @@ app.post("/api/admin/session", adminLimiter, (req, res) => {
 
 
 async function moderateProject(items) {
-  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-    throw new Error("AI_MODERATION_UNAVAILABLE");
+  if (!HELI_API_KEY) {
+    throw new Error("HELI_API_NOT_CONFIGURED");
   }
   const minimumPrices = getMinimumPrices();
   const minimumTotal = items.reduce((sum, item) => sum + (minimumPrices[item.service] || 0), 0);
@@ -217,18 +253,7 @@ async function moderateProject(items) {
       ].join("\n")
     }
   ];
-  const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURI(CLOUDFLARE_AI_MODEL)}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
-    signal: AbortSignal.timeout(60000)
-  });
-  const data = await upstream.json().catch(() => ({}));
-  if (!upstream.ok || data.success === false) {
-    console.error("Cloudflare moderation/estimate failed:", upstream.status, JSON.stringify(data.errors || []).slice(0, 800));
-    throw new Error("AI_MODERATION_UNAVAILABLE");
-  }
-  const raw = data.result?.response ?? data.result?.choices?.[0]?.message?.content ?? data.result?.output_text;
+  const raw = await requestHeli(messages, 60000);
   const verdict = parseAiJson(raw);
   if (!["allow", "block", "review"].includes(verdict.decision)) {
     throw new Error("AI_MODERATION_INVALID");
@@ -425,8 +450,8 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
 
 
 app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired, requireAdmin, async (req, res) => {
-  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-    return res.status(503).json({ error: "Cloudflare Workers AI не настроен в переменных окружения Render." });
+  if (!HELI_API_KEY) {
+    return res.status(503).json({ error: "Heli API не настроен в переменных окружения Render." });
   }
   const code = text(req.params.code, 24);
   if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
@@ -468,23 +493,10 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       "Не обещай гарантированные сроки и результат. Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
       "Данные проекта: " + JSON.stringify(projectBrief)
     ].join("\n");
-    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURI(CLOUDFLARE_AI_MODEL)}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: [
-        { role: "system", content: "Ты аккуратный технический оценщик проектов. Не придумывай факты и цены сайта. Возвращай только JSON." },
-        { role: "user", content: prompt }
-      ] }),
-      signal: AbortSignal.timeout(45000)
-    });
-    const upstreamData = await upstream.json().catch(() => ({}));
-    if (!upstream.ok || upstreamData.success === false) {
-      console.error("Cloudflare AI failed:", upstream.status, JSON.stringify(upstreamData.errors || []).slice(0, 1000));
-      return res.status(502).json({ error: upstream.status === 429 ? "Дневная квота или лимит Cloudflare AI исчерпаны. Попробуйте позже." : "Cloudflare AI временно не смог выполнить оценку." });
-    }
-    const rawAnswer = upstreamData.result?.response
-      ?? upstreamData.result?.choices?.[0]?.message?.content
-      ?? upstreamData.result?.output_text;
+    const rawAnswer = await requestHeli([
+      { role: "system", content: "Ты аккуратный технический оценщик проектов. Не придумывай факты и цены сайта. Возвращай только JSON." },
+      { role: "user", content: prompt }
+    ], 60000);
     const ai = parseAiJson(rawAnswer);
     const safeBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown.slice(0, 5).map((part) => ({
       service: text(part.service, 80),
@@ -521,7 +533,15 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
     return res.json({ estimate });
   } catch (error) {
     console.error("AI estimate failed:", error.message);
-    return res.status(502).json({ error: "Не удалось получить оценку ИИ. Проверьте настройки Cloudflare и попробуйте позже." });
+    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+    const rateLimited = error?.message === "HELI_RATE_LIMITED";
+    return res.status(timedOut ? 504 : rateLimited ? 429 : 502).json({
+      error: timedOut
+        ? "Heli не успел завершить оценку за отведённое время. Попробуйте позже."
+        : rateLimited
+          ? "Лимит запросов Heli временно исчерпан. Попробуйте позже."
+          : "Не удалось получить оценку ИИ. Проверьте настройки Heli и попробуйте позже."
+    });
   }
 });
 
