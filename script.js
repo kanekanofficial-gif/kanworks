@@ -77,6 +77,14 @@ let progressValue = 0;
 function showSubmitTransition(){
   if (!transitionLayer) return;
   if (aiDialog && !aiDialog.open) aiDialog.showModal();
+  const panel=transitionLayer.querySelector(".ai-overlay-panel");
+  const confirmation=transitionLayer.querySelector(".transition-confirmation");
+  const analysis=transitionLayer.querySelector(".ai-analysis-state");
+  const output=transitionLayer.querySelector(".ai-result-state");
+  if(panel)panel.hidden=false;
+  if(confirmation)confirmation.hidden=true;
+  if(analysis)analysis.hidden=false;
+  if(output)output.hidden=true;
   transitionLayer.classList.add("is-active","is-analyzing");
   transitionLayer.setAttribute("aria-hidden","false");
   const bar=transitionLayer.querySelector(".ai-progress-fill");
@@ -121,8 +129,6 @@ function showEstimateResult(quote, result, telegramUrl){
   if(details)details.innerHTML=lines+'<div class="ai-price-row ai-total"><span>Полная стоимость</span><strong>'+rub(total)+'</strong></div><div class="ai-price-row"><span>Предоплата · 30%</span><strong>'+rub(prepayment)+'</strong></div><div class="ai-price-row"><span>Остаток · 70%</span><strong>'+rub(remaining)+'</strong></div><p class="ai-explanation">'+escapeHtml(quote?.explanation||"Предварительная оценка по описанию задачи.")+'</p><p class="ai-timeline">Срок: '+escapeHtml(quote?.timeline||"уточняется")+'</p>';
   const accept=transitionLayer?.querySelector(".ai-accept");
   const decline=transitionLayer?.querySelector(".ai-decline");
-  const panel=transitionLayer?.querySelector(".ai-overlay-panel");
-  const confirmation=transitionLayer?.querySelector(".transition-confirmation");
   if(accept)accept.onclick=()=>{
     const telegramTab=window.open("about:blank","_blank");
     if(telegramTab){try{telegramTab.document.title="KANWORKS — подтверждение заявки";}catch{}}
