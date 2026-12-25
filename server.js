@@ -221,7 +221,7 @@ async function moderateProject(items) {
     method: "POST",
     headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({ messages }),
-    signal: AbortSignal.timeout(30000)
+    signal: AbortSignal.timeout(60000)
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok || data.success === false) {
@@ -324,7 +324,13 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
       moderation = await moderateProject(items);
     } catch (error) {
       console.error("Order moderation unavailable:", error.message);
-      return res.status(503).json({ code: "MODERATION_UNAVAILABLE", error: "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже." });
+      const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+      return res.status(timedOut ? 504 : 503).json({
+        code: timedOut ? "AI_TIMEOUT" : "MODERATION_UNAVAILABLE",
+        error: timedOut
+          ? "ИИ не успел завершить анализ за отведённое время. Заявка не сохранена — попробуйте ещё раз."
+          : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
+      });
     }
     if (moderation.decision === "block") {
       return res.status(403).json({
