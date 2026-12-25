@@ -78,27 +78,22 @@ const aiEstimateLimiter = rateLimit({
 });
 const HELI_API_KEY = process.env.HELI_API_KEY;
 const HELI_MODEL = process.env.HELI_MODEL || "z-ai/glm-5.3:free";
+const HELI_FALLBACK_MODEL = process.env.HELI_FALLBACK_MODEL || "google/gemma-4-31b-it:free";
 
-async function requestHeli(messages, timeoutMs = 60000) {
-  if (!HELI_API_KEY) throw new Error("HELI_API_NOT_CONFIGURED");
-
+async function requestHeliModel(model, messages, timeoutMs) {
   const upstream = await fetch("https://getheli.ru/v1/chat/completions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${HELI_API_KEY}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      model: HELI_MODEL,
-      messages,
-      stream: false
-    }),
+    body: JSON.stringify({ model, messages, stream: false }),
     signal: AbortSignal.timeout(timeoutMs)
   });
 
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
-    console.error("Heli API failed:", upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
+    console.error("Heli API failed:", model, upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
     throw new Error(upstream.status === 429 ? "HELI_RATE_LIMITED" : "HELI_API_REQUEST_FAILED");
   }
 
@@ -110,10 +105,24 @@ async function requestHeli(messages, timeoutMs = 60000) {
       : "";
 
   if (!raw.trim()) {
-    console.error("Heli returned an empty or unsupported response:", JSON.stringify(data).slice(0, 1000));
+    console.error("Heli returned an empty or unsupported response:", model, JSON.stringify(data).slice(0, 1000));
     throw new Error("HELI_RESPONSE_INVALID");
   }
   return raw;
+}
+
+async function requestHeli(messages, timeoutMs = 60000) {
+  if (!HELI_API_KEY) throw new Error("HELI_API_NOT_CONFIGURED");
+
+  try {
+    return await requestHeliModel(HELI_MODEL, messages, timeoutMs);
+  } catch (error) {
+    if (error?.message !== "HELI_RATE_LIMITED" || !HELI_FALLBACK_MODEL || HELI_FALLBACK_MODEL === HELI_MODEL) {
+      throw error;
+    }
+    console.warn("Heli primary model is rate limited; trying fallback model:", HELI_FALLBACK_MODEL);
+    return requestHeliModel(HELI_FALLBACK_MODEL, messages, timeoutMs);
+  }
 }
 function getMinimumPrices() {
   try {
@@ -350,11 +359,14 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
     } catch (error) {
       console.error("Order moderation unavailable:", error.message);
       const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-      return res.status(timedOut ? 504 : 503).json({
-        code: timedOut ? "AI_TIMEOUT" : "MODERATION_UNAVAILABLE",
+      const rateLimited = error?.message === "HELI_RATE_LIMITED";
+      return res.status(timedOut ? 504 : rateLimited ? 429 : 503).json({
+        code: timedOut ? "AI_TIMEOUT" : rateLimited ? "AI_RATE_LIMITED" : "MODERATION_UNAVAILABLE",
         error: timedOut
           ? "ИИ не успел завершить анализ за отведённое время. Заявка не сохранена — попробуйте ещё раз."
-          : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
+          : rateLimited
+            ? "Основная и резервная модели ИИ сейчас перегружены. Подождите минуту и попробуйте ещё раз."
+            : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
       });
     }
     if (moderation.decision === "block") {
