@@ -137,6 +137,7 @@ function showEstimateResult(quote, result, telegramUrl){
     transitionLayer.classList.add("is-confirming");
     const openTelegram=()=>{
       if(aiDialog?.open)aiDialog.close();
+      closeOrder();
       transitionLayer.classList.remove("is-active","is-analyzing","is-confirming","is-success","is-checking");
       transitionLayer.setAttribute("aria-hidden","true");
       if(telegramTab&&!telegramTab.closed){telegramTab.location.href=telegramUrl;telegramTab.focus();}
