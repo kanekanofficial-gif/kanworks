@@ -55,6 +55,7 @@ body.dialog-open{overflow:hidden}
 .ai-dialog[open]{display:block}
 .submit-transition{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:24px;background:#08080855;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:1;visibility:visible;pointer-events:auto}
 .submit-transition.is-active{opacity:1;visibility:visible;pointer-events:auto}
+.submit-transition [hidden]{display:none!important}
 .transition-confirmation{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4f4f1}
 .transition-drop{width:148px;height:148px;filter:drop-shadow(0 20px 35px #0008)}
 .transition-symbol{width:100%;height:100%;overflow:visible}
