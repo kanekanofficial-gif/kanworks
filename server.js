@@ -76,9 +76,40 @@ const aiEstimateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Слишком много AI-оценок. Попробуйте позже." }
 });
-const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
-const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
-const CLOUDFLARE_AI_MODEL = process.env.CLOUDFLARE_AI_MODEL || "@cf/zai-org/glm-4.7-flash";
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "openrouter/free";
+
+async function requestOpenRouter(messages) {
+  if (!OPENROUTER_API_KEY) throw new Error("OPENROUTER_NOT_CONFIGURED");
+  const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+      "Content-Type": "application/json",
+      "HTTP-Referer": "https://kanworks.ru",
+      "X-Title": "KANWORKS"
+    },
+    body: JSON.stringify({
+      model: OPENROUTER_MODEL,
+      messages,
+      temperature: 0.2,
+      max_tokens: 2200
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
+  const data = await upstream.json().catch(() => ({}));
+  if (!upstream.ok || data.error) {
+    const status = upstream.status || 502;
+    console.error("OpenRouter request failed:", status, JSON.stringify(data.error || {}).slice(0, 900));
+    throw new Error(status === 429 ? "OPENROUTER_RATE_LIMIT" : "OPENROUTER_REQUEST_FAILED");
+  }
+  const content = data.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
+    console.error("OpenRouter returned no message content:", JSON.stringify(data).slice(0, 900));
+    throw new Error("OPENROUTER_EMPTY_RESPONSE");
+  }
+  return content;
+}
 function getMinimumPrices() {
   try {
     const value = JSON.parse(process.env.KANWORKS_MINIMUM_PRICES || "{}");
@@ -181,9 +212,7 @@ app.post("/api/admin/session", adminLimiter, (req, res) => {
 
 
 async function moderateProject(items) {
-  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-    throw new Error("AI_MODERATION_UNAVAILABLE");
-  }
+  if (!OPENROUTER_API_KEY) throw new Error("OPENROUTER_NOT_CONFIGURED");
   const minimumPrices = getMinimumPrices();
   const minimumTotal = items.reduce((sum, item) => sum + (minimumPrices[item.service] || 0), 0);
   const project = {
@@ -217,18 +246,7 @@ async function moderateProject(items) {
       ].join("\n")
     }
   ];
-  const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURI(CLOUDFLARE_AI_MODEL)}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
-    signal: AbortSignal.timeout(60000)
-  });
-  const data = await upstream.json().catch(() => ({}));
-  if (!upstream.ok || data.success === false) {
-    console.error("Cloudflare moderation/estimate failed:", upstream.status, JSON.stringify(data.errors || []).slice(0, 800));
-    throw new Error("AI_MODERATION_UNAVAILABLE");
-  }
-  const raw = data.result?.response ?? data.result?.choices?.[0]?.message?.content ?? data.result?.output_text;
+  const raw = await requestOpenRouter(messages);
   const verdict = parseAiJson(raw);
   if (!["allow", "block", "review"].includes(verdict.decision)) {
     throw new Error("AI_MODERATION_INVALID");
@@ -425,8 +443,8 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
 
 
 app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired, requireAdmin, async (req, res) => {
-  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-    return res.status(503).json({ error: "Cloudflare Workers AI не настроен в переменных окружения Render." });
+  if (!OPENROUTER_API_KEY) {
+    return res.status(503).json({ error: "OpenRouter не настроен: добавьте OPENROUTER_API_KEY в переменные окружения Render." });
   }
   const code = text(req.params.code, 24);
   if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
@@ -468,23 +486,10 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       "Не обещай гарантированные сроки и результат. Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
       "Данные проекта: " + JSON.stringify(projectBrief)
     ].join("\n");
-    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURI(CLOUDFLARE_AI_MODEL)}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: [
-        { role: "system", content: "Ты аккуратный технический оценщик проектов. Не придумывай факты и цены сайта. Возвращай только JSON." },
-        { role: "user", content: prompt }
-      ] }),
-      signal: AbortSignal.timeout(45000)
-    });
-    const upstreamData = await upstream.json().catch(() => ({}));
-    if (!upstream.ok || upstreamData.success === false) {
-      console.error("Cloudflare AI failed:", upstream.status, JSON.stringify(upstreamData.errors || []).slice(0, 1000));
-      return res.status(502).json({ error: upstream.status === 429 ? "Дневная квота или лимит Cloudflare AI исчерпаны. Попробуйте позже." : "Cloudflare AI временно не смог выполнить оценку." });
-    }
-    const rawAnswer = upstreamData.result?.response
-      ?? upstreamData.result?.choices?.[0]?.message?.content
-      ?? upstreamData.result?.output_text;
+    const rawAnswer = await requestOpenRouter([
+      { role: "system", content: "Ты аккуратный технический оценщик проектов. Не придумывай факты и цены сайта. Возвращай только JSON." },
+      { role: "user", content: prompt }
+    ]);
     const ai = parseAiJson(rawAnswer);
     const safeBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown.slice(0, 5).map((part) => ({
       service: text(part.service, 80),
@@ -521,7 +526,7 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
     return res.json({ estimate });
   } catch (error) {
     console.error("AI estimate failed:", error.message);
-    return res.status(502).json({ error: "Не удалось получить оценку ИИ. Проверьте настройки Cloudflare и попробуйте позже." });
+    return res.status(502).json({ error: "Не удалось получить оценку ИИ через OpenRouter. Проверьте API-ключ, лимит бесплатных запросов и попробуйте позже." });
   }
 });
 
