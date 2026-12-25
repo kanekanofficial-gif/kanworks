@@ -112,6 +112,7 @@ function showSubmitTransition(){
     if(percent)percent.textContent=Math.floor(progressValue)+"%";
     const next=Math.min(stages.length-1,Math.floor(progressValue/25));
     if(next!==stage){stage=next;if(caption)caption.textContent=stages[stage];}
+    if(progressValue>=92&&caption)caption.textContent="ИИ обрабатывает запрос дольше обычного — пожалуйста, подождите.";
   },420);
 }
 function showEstimateResult(quote, result, telegramUrl){
