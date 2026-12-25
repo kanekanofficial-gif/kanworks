@@ -344,23 +344,35 @@ renderProjects(items);</code></pre></article></div><p class="code-note">Иллю
     
   </div>
 </dialog>
+  <dialog class="ai-dialog" id="ai-dialog" aria-label="Результат AI-анализа">
   <div class="submit-transition" id="submit-transition" aria-hidden="true">
-  <section class="ai-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="ai-overlay-title">
-    <div class="ai-analysis-state">
-      <p class="ai-overlay-kicker">KANWORKS / AI ESTIMATE</p><h2 id="ai-overlay-title">ИИ анализирует</h2>
-      <p class="ai-progress-caption">Анализируем техническое задание</p>
-      <div class="ai-progress-track" role="progressbar" aria-label="Прогресс анализа" aria-valuemin="0" aria-valuemax="100"><span class="ai-progress-fill"></span></div>
-      <span class="ai-progress-percent">4%</span>
+    <section class="ai-overlay-panel" aria-labelledby="ai-overlay-title">
+      <div class="ai-analysis-state">
+        <p class="ai-overlay-kicker">KANWORKS / AI ESTIMATE</p><h2 id="ai-overlay-title">ИИ анализирует</h2>
+        <p class="ai-progress-caption">Анализируем техническое задание</p>
+        <div class="ai-progress-track" role="progressbar" aria-label="Ориентировочный ход анализа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><span class="ai-progress-fill"></span></div>
+        <span class="ai-progress-percent">4%</span>
+      </div>
+      <div class="ai-result-state" hidden>
+        <p class="ai-overlay-kicker">KANWORKS / РЕЗУЛЬТАТ АНАЛИЗА</p><h2>Предварительная оценка</h2>
+        <div class="ai-estimate-details"></div>
+        <div class="ai-payment"><h3>Предоплата по QR-коду</h3><p>Сумма к переводу: <strong class="ai-payment-sum">—</strong></p><img src="/qr.jpg" alt="QR-код для оплаты предоплаты" class="ai-qr"></div>
+        <p class="ai-choice-message">Проверьте расчёт и выберите действие.</p>
+        <div class="ai-choice-actions"><button type="button" class="button button-light ai-accept">Я согласен</button><button type="button" class="button ai-decline">Не согласен</button></div>
+      </div>
+    </section>
+    <div class="transition-confirmation" hidden>
+      <div class="transition-drop">
+        <svg class="transition-symbol" viewBox="-160 -160 320 320" aria-hidden="true">
+          <ellipse class="drop-shadow" cx="0" cy="118" rx="56" ry="9"/>
+          <g class="drop-body-group"><path class="drop-refraction" d=""/><path class="drop-shape" d="M0 0"/><ellipse class="drop-spec" cx="-30" cy="-42" rx="23" ry="13"/></g>
+          <path class="drop-check" d="M-52 6L-14 42L58 -40"/>
+        </svg>
+      </div>
+      <p class="transition-caption">ПОДТВЕРЖДАЕМ ЗАЯВКУ</p>
     </div>
-    <div class="ai-result-state" hidden>
-      <p class="ai-overlay-kicker">KANWORKS / РЕЗУЛЬТАТ АНАЛИЗА</p><h2>Предварительная оценка</h2>
-      <div class="ai-estimate-details"></div>
-      <p class="ai-choice-message">Проверьте расчёт и выберите действие.</p>
-      <div class="ai-choice-actions"><button type="button" class="button button-light ai-accept">Я согласен</button><button type="button" class="button ai-decline">Не согласен</button></div>
-      <div class="ai-payment" hidden><h3>Оплата предоплаты</h3><p>Переведите <strong class="ai-payment-sum">30%</strong> от стоимости проекта по QR-коду.</p><img src="https://kanworks.ru/qr.jpg" alt="QR-код для оплаты" class="ai-qr"><a class="ai-telegram-link" href="#" target="_blank" rel="noopener noreferrer">Продолжить в Telegram ↗</a></div>
-    </div>
-  </section>
-</div>
+  </div>
+</dialog>
   <footer class="footer section-wrap"><a class="brand" href="#top"><span class="brand-mark">K</span><span>KAN<span class="brand-light">W<span class="kw-o-slot" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="currentColor" d=""/></svg></span>RKS</span></span></a><span>Разработка цифровых решений</span><nav class="footer-legal" aria-label="Документы"><a href="/privacy.html">Конфиденциальность</a><a href="/consent.html">Согласие на обработку данных</a><a href="/terms.html">Условия работы</a></nav><span>© <span id="year">2026</span> KANWORKS</span><a href="#top" class="back-top">НАВЕРХ ↑</a></footer>
 </body>
 </html>
