@@ -71,11 +71,20 @@ const counter = document.querySelector("#checkout-counter");
 const statusLine = document.querySelector("#checkout-status");
 const submitButton = form?.querySelector('[type="submit"]');
 const transitionLayer = document.querySelector("#submit-transition");
-const transitionCaption = transitionLayer?.querySelector(".transition-caption");
+const aiDialog = document.querySelector("#ai-dialog");
 let progressTimer = null;
 let progressValue = 0;
 function showSubmitTransition(){
   if (!transitionLayer) return;
+  if (aiDialog && !aiDialog.open) aiDialog.showModal();
+  const panel=transitionLayer.querySelector(".ai-overlay-panel");
+  const confirmation=transitionLayer.querySelector(".transition-confirmation");
+  const analysis=transitionLayer.querySelector(".ai-analysis-state");
+  const output=transitionLayer.querySelector(".ai-result-state");
+  if(panel)panel.hidden=false;
+  if(confirmation)confirmation.hidden=true;
+  if(analysis)analysis.hidden=false;
+  if(output)output.hidden=true;
   transitionLayer.classList.add("is-active","is-analyzing");
   transitionLayer.setAttribute("aria-hidden","false");
   const bar=transitionLayer.querySelector(".ai-progress-fill");
@@ -83,14 +92,14 @@ function showSubmitTransition(){
   const caption=transitionLayer.querySelector(".ai-progress-caption");
   const stages=["Анализируем техническое задание","Оцениваем сложность проекта","Рассчитываем стоимость","Формируем предложение"];
   progressValue=4;
-  if(bar)bar.style.width=progressValue+"%";
+  if(bar){bar.style.width=progressValue+"%";bar.parentElement?.setAttribute("aria-valuenow",String(progressValue));}
   if(percent)percent.textContent=progressValue+"%";
   let stage=0;
   if(caption)caption.textContent=stages[0];
   window.clearInterval(progressTimer);
   progressTimer=window.setInterval(()=>{
     progressValue=Math.min(92,progressValue+2+Math.random()*4);
-    if(bar)bar.style.width=progressValue+"%";
+    if(bar){bar.style.width=progressValue+"%";bar.parentElement?.setAttribute("aria-valuenow",String(Math.floor(progressValue)));}
     if(percent)percent.textContent=Math.floor(progressValue)+"%";
     const next=Math.min(stages.length-1,Math.floor(progressValue/25));
     if(next!==stage){stage=next;if(caption)caption.textContent=stages[stage];}
@@ -102,7 +111,10 @@ function showEstimateResult(quote, result, telegramUrl){
   const percent=transitionLayer?.querySelector(".ai-progress-percent");
   const analysis=transitionLayer?.querySelector(".ai-analysis-state");
   const output=transitionLayer?.querySelector(".ai-result-state");
-  if(bar)bar.style.width="100%";
+  const panel=transitionLayer?.querySelector(".ai-overlay-panel");
+  const confirmation=transitionLayer?.querySelector(".transition-confirmation");
+  if(panel)panel.hidden=false;if(confirmation)confirmation.hidden=true;
+  if(bar){bar.style.width="100%";bar.parentElement?.setAttribute("aria-valuenow","100");}
   if(percent)percent.textContent="100%";
   if(analysis)analysis.hidden=true;
   if(output)output.hidden=false;
@@ -117,15 +129,43 @@ function showEstimateResult(quote, result, telegramUrl){
   if(details)details.innerHTML=lines+'<div class="ai-price-row ai-total"><span>Полная стоимость</span><strong>'+rub(total)+'</strong></div><div class="ai-price-row"><span>Предоплата · 30%</span><strong>'+rub(prepayment)+'</strong></div><div class="ai-price-row"><span>Остаток · 70%</span><strong>'+rub(remaining)+'</strong></div><p class="ai-explanation">'+escapeHtml(quote?.explanation||"Предварительная оценка по описанию задачи.")+'</p><p class="ai-timeline">Срок: '+escapeHtml(quote?.timeline||"уточняется")+'</p>';
   const accept=transitionLayer?.querySelector(".ai-accept");
   const decline=transitionLayer?.querySelector(".ai-decline");
-  const payment=transitionLayer?.querySelector(".ai-payment");
-  if(accept)accept.onclick=()=>{if(payment){payment.hidden=false;accept.hidden=true;decline.hidden=true;}const link=transitionLayer.querySelector(".ai-telegram-link");if(link)link.href=telegramUrl;};
-  if(decline)decline.onclick=()=>{const resultText=transitionLayer.querySelector(".ai-choice-message");if(resultText)resultText.textContent="Вы отказались от предложенной стоимости. Оформление не продолжается.";if(accept)accept.hidden=true;decline.hidden=true;};
+  if(accept)accept.onclick=()=>{
+    const telegramTab=window.open("about:blank","_blank");
+    if(telegramTab){try{telegramTab.document.title="KANWORKS — подтверждение заявки";}catch{}}
+    if(panel)panel.hidden=true;
+    if(confirmation)confirmation.hidden=false;
+    transitionLayer.classList.add("is-confirming");
+    const openTelegram=()=>{
+      if(aiDialog?.open)aiDialog.close();
+      closeOrder();
+      transitionLayer.classList.remove("is-active","is-analyzing","is-confirming","is-success","is-checking");
+      transitionLayer.setAttribute("aria-hidden","true");
+      if(telegramTab&&!telegramTab.closed){telegramTab.location.href=telegramUrl;telegramTab.focus();}
+      else if(statusLine){statusLine.innerHTML='Заявка подготовлена. <a href="'+telegramUrl+'" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>.';}
+    };
+    if(window.KanworksDrop?.start&&window.KanworksDrop?.success){
+      window.KanworksDrop.start();
+      window.KanworksDrop.success(openTelegram);
+    }else{
+      window.setTimeout(openTelegram,900);
+    }
+  };
+  if(decline)decline.onclick=()=>{
+    const resultText=transitionLayer.querySelector(".ai-choice-message");
+    if(resultText)resultText.textContent="Вы отказались от предложенной стоимости. Переход в Telegram отменён.";
+    if(accept)accept.hidden=true;
+    decline.hidden=true;
+    const paymentBlock=transitionLayer.querySelector(".ai-payment");
+    if(paymentBlock)paymentBlock.hidden=true;
+    const closeTimer=window.setTimeout(()=>{if(aiDialog?.open)aiDialog.close();closeOrder();},1800);
+  };
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function hideSubmitTransition(){
   window.clearInterval(progressTimer);
-  transitionLayer?.classList.remove("is-active","is-analyzing");
+  transitionLayer?.classList.remove("is-active","is-analyzing","is-confirming","is-success","is-checking");
   transitionLayer?.setAttribute("aria-hidden","true");
+  if(aiDialog?.open)aiDialog.close();
   const analysis=transitionLayer?.querySelector(".ai-analysis-state");
   const output=transitionLayer?.querySelector(".ai-result-state");
   const payment=transitionLayer?.querySelector(".ai-payment");
@@ -226,7 +266,7 @@ function openOrder(service) {
   form.reset();
   renderServiceChoices();
   renderServiceDetails();
-  statusLine.textContent = "После сохранения откроется Telegram с коротким сообщением и ссылкой на заявку. Подробности останутся на защищённой странице.";
+  statusLine.textContent = "После AI-анализа вы увидите предварительную стоимость, предоплату и остаток.";
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
   document.body.classList.add("dialog-open");
