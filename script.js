@@ -112,6 +112,7 @@ function showEstimateResult(quote, result, telegramUrl){
   const total=Number(quote?.totalRub)||0;
   const prepayment=Number(quote?.prepaymentRub)||Math.round(total*.3);
   const remaining=Number.isFinite(Number(quote?.remainingRub))?Number(quote.remainingRub):total-prepayment;
+  const paymentSum=transitionLayer?.querySelector(".ai-payment-sum");if(paymentSum)paymentSum.textContent=rub(prepayment);
   const details=transitionLayer?.querySelector(".ai-estimate-details");
   if(details)details.innerHTML=lines+'<div class="ai-price-row ai-total"><span>Полная стоимость</span><strong>'+rub(total)+'</strong></div><div class="ai-price-row"><span>Предоплата · 30%</span><strong>'+rub(prepayment)+'</strong></div><div class="ai-price-row"><span>Остаток · 70%</span><strong>'+rub(remaining)+'</strong></div><p class="ai-explanation">'+escapeHtml(quote?.explanation||"Предварительная оценка по описанию задачи.")+'</p><p class="ai-timeline">Срок: '+escapeHtml(quote?.timeline||"уточняется")+'</p>';
   const accept=transitionLayer?.querySelector(".ai-accept");
