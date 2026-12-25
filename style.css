@@ -623,3 +623,46 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 
 /* The AI dialog is modal; keep its controls interactive above the blurred page. */
 .submit-transition,.submit-transition.is-active{pointer-events:auto!important}
+
+
+/* Smooth AI analysis entrance, result transition, and persistent error state. */
+.ai-dialog::backdrop{
+  background:transparent;
+  -webkit-backdrop-filter:blur(0);
+  backdrop-filter:blur(0);
+  transition:background-color .55s ease,-webkit-backdrop-filter .55s ease,backdrop-filter .55s ease;
+}
+.ai-dialog.is-visible::backdrop{
+  background:#08080866;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+.submit-transition{
+  opacity:0!important;
+  visibility:hidden!important;
+  background:#08080800!important;
+  -webkit-backdrop-filter:blur(0)!important;
+  backdrop-filter:blur(0)!important;
+  transition:opacity .55s cubic-bezier(.22,1,.36,1),visibility .55s,background-color .55s ease,-webkit-backdrop-filter .55s ease,backdrop-filter .55s ease!important;
+}
+.submit-transition.is-active{
+  opacity:1!important;
+  visibility:visible!important;
+  background:#08080838!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.ai-analysis-state,.ai-result-state:not([hidden]),.ai-error-state:not([hidden]){
+  animation:ai-state-enter .48s cubic-bezier(.22,1,.36,1) both;
+}
+.ai-error-message{color:#c9c9c3;font-size:13px;line-height:1.8;margin:0 0 22px}
+.ai-error-actions{display:flex;gap:10px}
+.ai-error-actions button{flex:1;justify-content:center;cursor:pointer}
+@keyframes ai-state-enter{
+  from{opacity:0;transform:translateY(14px);filter:blur(5px)}
+  to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .ai-dialog::backdrop,.submit-transition{transition:none!important}
+  .ai-analysis-state,.ai-result-state:not([hidden]),.ai-error-state:not([hidden]){animation:none!important}
+}

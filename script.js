@@ -76,17 +76,26 @@ let progressTimer = null;
 let progressValue = 0;
 function showSubmitTransition(){
   if (!transitionLayer) return;
-  if (aiDialog && !aiDialog.open) aiDialog.showModal();
   const panel=transitionLayer.querySelector(".ai-overlay-panel");
   const confirmation=transitionLayer.querySelector(".transition-confirmation");
   const analysis=transitionLayer.querySelector(".ai-analysis-state");
   const output=transitionLayer.querySelector(".ai-result-state");
+  const errorState=transitionLayer.querySelector(".ai-error-state");
   if(panel)panel.hidden=false;
   if(confirmation)confirmation.hidden=true;
   if(analysis)analysis.hidden=false;
   if(output)output.hidden=true;
-  transitionLayer.classList.add("is-active","is-analyzing");
+  if(errorState)errorState.hidden=true;
+  transitionLayer.classList.remove("is-active","is-confirming","is-success","is-checking");
   transitionLayer.setAttribute("aria-hidden","false");
+  if(aiDialog){
+    aiDialog.classList.remove("is-visible");
+    if(!aiDialog.open)aiDialog.showModal();
+  }
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
+    transitionLayer.classList.add("is-active","is-analyzing");
+    aiDialog?.classList.add("is-visible");
+  }));
   const bar=transitionLayer.querySelector(".ai-progress-fill");
   const percent=transitionLayer.querySelector(".ai-progress-percent");
   const caption=transitionLayer.querySelector(".ai-progress-caption");
@@ -113,7 +122,8 @@ function showEstimateResult(quote, result, telegramUrl){
   const output=transitionLayer?.querySelector(".ai-result-state");
   const panel=transitionLayer?.querySelector(".ai-overlay-panel");
   const confirmation=transitionLayer?.querySelector(".transition-confirmation");
-  if(panel)panel.hidden=false;if(confirmation)confirmation.hidden=true;
+  const errorState=transitionLayer?.querySelector(".ai-error-state");
+  if(panel)panel.hidden=false;if(confirmation)confirmation.hidden=true;if(errorState)errorState.hidden=true;
   if(bar){bar.style.width="100%";bar.parentElement?.setAttribute("aria-valuenow","100");}
   if(percent)percent.textContent="100%";
   if(analysis)analysis.hidden=true;
@@ -160,12 +170,34 @@ function showEstimateResult(quote, result, telegramUrl){
     const closeTimer=window.setTimeout(()=>{if(aiDialog?.open)aiDialog.close();closeOrder();},1800);
   };
 }
+function showAnalysisError(message){
+  window.clearInterval(progressTimer);
+  const analysis=transitionLayer?.querySelector(".ai-analysis-state");
+  const output=transitionLayer?.querySelector(".ai-result-state");
+  const errorState=transitionLayer?.querySelector(".ai-error-state");
+  const messageNode=transitionLayer?.querySelector(".ai-error-message");
+  const retry=transitionLayer?.querySelector(".ai-retry");
+  const close=transitionLayer?.querySelector(".ai-close-error");
+  if(analysis)analysis.hidden=true;
+  if(output)output.hidden=true;
+  if(errorState)errorState.hidden=false;
+  if(messageNode)messageNode.textContent=message||"ИИ временно недоступен. Заявка пока не сохранена.";
+  if(retry)retry.onclick=()=>form?.requestSubmit();
+  if(close)close.onclick=()=>{
+    if(aiDialog?.open)aiDialog.close();
+    aiDialog?.classList.remove("is-visible");
+    closeOrder();
+    transitionLayer?.classList.remove("is-active","is-analyzing","is-confirming");
+    transitionLayer?.setAttribute("aria-hidden","true");
+  };
+}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function hideSubmitTransition(){
   window.clearInterval(progressTimer);
   transitionLayer?.classList.remove("is-active","is-analyzing","is-confirming","is-success","is-checking");
   transitionLayer?.setAttribute("aria-hidden","true");
   if(aiDialog?.open)aiDialog.close();
+  aiDialog?.classList.remove("is-visible");
   const analysis=transitionLayer?.querySelector(".ai-analysis-state");
   const output=transitionLayer?.querySelector(".ai-result-state");
   const payment=transitionLayer?.querySelector(".ai-payment");
@@ -328,7 +360,7 @@ form?.addEventListener("submit", async (event) => {
     statusLine.textContent="Оценка готова. Проверьте стоимость и выберите дальнейшее действие.";
     submitButton.disabled=false;submitButton.innerHTML=submitButton.dataset.originalLabel||'Отправить заявку <span>↗</span>';
   } catch(error) {
-    hideSubmitTransition();
+    showAnalysisError(error.message||"ИИ временно недоступен. Заявка пока не сохранена.");
     statusLine.textContent=error.message||"Не удалось выполнить анализ. Попробуйте ещё раз.";
     submitButton.disabled=false;submitButton.innerHTML=submitButton.dataset.originalLabel||'Отправить заявку <span>↗</span>';
   }

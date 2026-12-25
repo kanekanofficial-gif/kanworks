@@ -360,6 +360,15 @@ renderProjects(items);</code></pre></article></div><p class="code-note">Иллю
         <p class="ai-choice-message">Проверьте расчёт и выберите действие.</p>
         <div class="ai-choice-actions"><button type="button" class="button button-light ai-accept">Я согласен</button><button type="button" class="button ai-decline">Не согласен</button></div>
       </div>
+      <div class="ai-error-state" hidden>
+        <p class="ai-overlay-kicker">KANWORKS / АНАЛИЗ НЕ ЗАВЕРШЁН</p>
+        <h2>Не удалось завершить анализ</h2>
+        <p class="ai-error-message" role="alert">ИИ временно недоступен. Заявка пока не сохранена.</p>
+        <div class="ai-error-actions">
+          <button type="button" class="button button-light ai-retry">Повторить анализ</button>
+          <button type="button" class="button ai-close-error">Закрыть</button>
+        </div>
+      </div>
     </section>
     <div class="transition-confirmation" hidden>
       <div class="transition-drop">
