@@ -217,7 +217,7 @@ async function moderateProject(items) {
       ].join("\n")
     }
   ];
-  const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURIComponent(CLOUDFLARE_AI_MODEL)}`, {
+  const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURI(CLOUDFLARE_AI_MODEL)}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({ messages }),
@@ -462,7 +462,7 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       "Не обещай гарантированные сроки и результат. Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
       "Данные проекта: " + JSON.stringify(projectBrief)
     ].join("\n");
-    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURIComponent(CLOUDFLARE_AI_MODEL)}`, {
+    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/${encodeURI(CLOUDFLARE_AI_MODEL)}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messages: [
