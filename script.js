@@ -72,9 +72,64 @@ const statusLine = document.querySelector("#checkout-status");
 const submitButton = form?.querySelector('[type="submit"]');
 const transitionLayer = document.querySelector("#submit-transition");
 const transitionCaption = transitionLayer?.querySelector(".transition-caption");
-function showSubmitTransition(){if(transitionCaption)transitionCaption.textContent="СОХРАНЯЕМ ЗАЯВКУ";window.KanworksDrop?.start();transitionLayer?.classList.add("is-active");}
-function finishSubmitTransition(onComplete){if(transitionCaption)transitionCaption.textContent="ЗАЯВКА СОХРАНЕНА";if(window.KanworksDrop?.success)window.KanworksDrop.success(onComplete);else{transitionLayer?.classList.add("is-success");window.setTimeout(()=>onComplete?.(),900);}}
-function hideSubmitTransition(){window.KanworksDrop?.fail();transitionLayer?.classList.remove("is-active","is-success");}
+let progressTimer = null;
+let progressValue = 0;
+function showSubmitTransition(){
+  if (!transitionLayer) return;
+  transitionLayer.classList.add("is-active","is-analyzing");
+  transitionLayer.setAttribute("aria-hidden","false");
+  const bar=transitionLayer.querySelector(".ai-progress-fill");
+  const percent=transitionLayer.querySelector(".ai-progress-percent");
+  const caption=transitionLayer.querySelector(".ai-progress-caption");
+  const stages=["Анализируем техническое задание","Оцениваем сложность проекта","Рассчитываем стоимость","Формируем предложение"];
+  progressValue=4;
+  if(bar)bar.style.width=progressValue+"%";
+  if(percent)percent.textContent=progressValue+"%";
+  let stage=0;
+  if(caption)caption.textContent=stages[0];
+  window.clearInterval(progressTimer);
+  progressTimer=window.setInterval(()=>{
+    progressValue=Math.min(92,progressValue+2+Math.random()*4);
+    if(bar)bar.style.width=progressValue+"%";
+    if(percent)percent.textContent=Math.floor(progressValue)+"%";
+    const next=Math.min(stages.length-1,Math.floor(progressValue/25));
+    if(next!==stage){stage=next;if(caption)caption.textContent=stages[stage];}
+  },420);
+}
+function showEstimateResult(quote, result, telegramUrl){
+  window.clearInterval(progressTimer);
+  const bar=transitionLayer?.querySelector(".ai-progress-fill");
+  const percent=transitionLayer?.querySelector(".ai-progress-percent");
+  const analysis=transitionLayer?.querySelector(".ai-analysis-state");
+  const output=transitionLayer?.querySelector(".ai-result-state");
+  if(bar)bar.style.width="100%";
+  if(percent)percent.textContent="100%";
+  if(analysis)analysis.hidden=true;
+  if(output)output.hidden=false;
+  const rub=(value)=>Math.round(Number(value)||0).toLocaleString("ru-RU")+" ₽";
+  const breakdown=Array.isArray(quote?.breakdown)?quote.breakdown:[];
+  const lines=breakdown.map(part=>'<div class="ai-price-row"><span>'+escapeHtml(part.service||"Услуга")+'</span><strong>'+rub(part.priceRub)+'</strong><small>'+escapeHtml(part.reason||"")+'</small></div>').join("");
+  const total=Number(quote?.totalRub)||0;
+  const prepayment=Number(quote?.prepaymentRub)||Math.round(total*.3);
+  const remaining=Number.isFinite(Number(quote?.remainingRub))?Number(quote.remainingRub):total-prepayment;
+  const details=transitionLayer?.querySelector(".ai-estimate-details");
+  if(details)details.innerHTML=lines+'<div class="ai-price-row ai-total"><span>Полная стоимость</span><strong>'+rub(total)+'</strong></div><div class="ai-price-row"><span>Предоплата · 30%</span><strong>'+rub(prepayment)+'</strong></div><div class="ai-price-row"><span>Остаток · 70%</span><strong>'+rub(remaining)+'</strong></div><p class="ai-explanation">'+escapeHtml(quote?.explanation||"Предварительная оценка по описанию задачи.")+'</p><p class="ai-timeline">Срок: '+escapeHtml(quote?.timeline||"уточняется")+'</p>';
+  const accept=transitionLayer?.querySelector(".ai-accept");
+  const decline=transitionLayer?.querySelector(".ai-decline");
+  const payment=transitionLayer?.querySelector(".ai-payment");
+  if(accept)accept.onclick=()=>{if(payment){payment.hidden=false;accept.hidden=true;decline.hidden=true;}const link=transitionLayer.querySelector(".ai-telegram-link");if(link)link.href=telegramUrl;};
+  if(decline)decline.onclick=()=>{const resultText=transitionLayer.querySelector(".ai-choice-message");if(resultText)resultText.textContent="Вы отказались от предложенной стоимости. Оформление не продолжается.";if(accept)accept.hidden=true;decline.hidden=true;};
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function hideSubmitTransition(){
+  window.clearInterval(progressTimer);
+  transitionLayer?.classList.remove("is-active","is-analyzing");
+  transitionLayer?.setAttribute("aria-hidden","true");
+  const analysis=transitionLayer?.querySelector(".ai-analysis-state");
+  const output=transitionLayer?.querySelector(".ai-result-state");
+  const payment=transitionLayer?.querySelector(".ai-payment");
+  if(analysis)analysis.hidden=false;if(output)output.hidden=true;if(payment)payment.hidden=true;
+}
 
 const services = [
   { name: "Сайты", number: "01", icon: "↗", description: "Лендинг, сайт компании, портфолио или многостраничный проект." },
@@ -211,81 +266,30 @@ document.addEventListener("keydown", (event) => {
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   saveDrafts();
-  if (!selectedServices.size) {
-    statusLine.textContent = "Выберите хотя бы одно направление.";
-    serviceGrid.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
+  if (!selectedServices.size) { statusLine.textContent="Выберите хотя бы одно направление."; serviceGrid.scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (!form.reportValidity()) return;
-
-  const data = new FormData(form);
-  const clean = (value) => String(value || "").trim();
-  const telegram = clean(data.get("telegram")).replace(/^@/, "");
-  const items = services.filter((service) => selectedServices.has(service.name)).map((service) => {
-    const draft = drafts.get(service.name) || {};
-    return { service: service.name, details: clean(draft.details), references: clean(draft.references) };
-  });
-  const payload = {
-    name: clean(data.get("name")),
-    telegram: telegram ? `@${telegram}` : "",
-    deadline: clean(data.get("deadline")),
-    items
-  };
-
-  // Open a blank tab during the user gesture so the browser does not block Telegram later.
-  const telegramTab = window.open("about:blank", "_blank");
-  if (telegramTab) {
-    try { telegramTab.document.title = "KANWORKS — проверка заявки"; } catch {}
-  }
-  submitButton.disabled = true;
-  submitButton.dataset.originalLabel = submitButton.innerHTML;
-  submitButton.innerHTML = '<span class="submit-button-label">Проверяем ТЗ</span>';
+  const data=new FormData(form), clean=value=>String(value||"").trim();
+  const telegram=clean(data.get("telegram")).replace(/^@/,"");
+  const items=services.filter(service=>selectedServices.has(service.name)).map(service=>{const draft=drafts.get(service.name)||{};return {service:service.name,details:clean(draft.details),references:clean(draft.references)};});
+  const payload={name:clean(data.get("name")),telegram:telegram?"@"+telegram:"",deadline:clean(data.get("deadline")),items};
+  submitButton.disabled=true;submitButton.dataset.originalLabel=submitButton.innerHTML;submitButton.innerHTML='<span class="submit-button-label">ИИ АНАЛИЗИРУЕТ</span>';
   showSubmitTransition();
-  statusLine.textContent = "ИИ проверяет описание проекта на соответствие правилам KANWORKS. Заявка пока не сохранена.";
+  statusLine.textContent="ИИ анализирует техническое задание и рассчитывает стоимость.";
   try {
-    const response = await fetch(`${API_BASE}/api/orders`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const result = await response.json().catch(() => ({}));
-    if (result.code === "PROJECT_REJECTED") {
-      telegramTab?.close();
-      hideSubmitTransition();
-      showAccessRestricted(result.reason || result.error);
-      statusLine.textContent = "Заявка отклонена. Доступ к сайту на этом устройстве ограничен.";
-      return;
-    }
-    if (!response.ok) {
-      telegramTab?.close();
-      const message = result.code === "PROJECT_REVIEW"
-        ? `${result.error || "Нужно уточнить задачу."} ${result.reason || ""}`.trim()
-        : (result.error || "Не удалось сохранить заявку.");
-      throw new Error(message);
-    }
-    const message = `Привет! Хочу оставить заявку на KANWORKS.\n${result.url}`;
-    const telegramUrl = `https://t.me/KANEKANKAN?text=${encodeURIComponent(message)}`;
-    const quote = result.estimate;
-    if (quote) {
-      const rub = (value) => Math.round(Number(value) || 0).toLocaleString("ru-RU");
-      statusLine.textContent = `Проверка пройдена. Предварительная стоимость: ${rub(quote.totalRub)} ₽. Предоплата 30%: ${rub(quote.prepaymentRub)} ₽. Остаток: ${rub(quote.remainingRub)} ₽. Итог подтвердится после проверки проекта.`;
-    } else {
-      statusLine.textContent = "Проверка пройдена. Заявка сохранена; стоимость уточняется.";
-    }
-    finishSubmitTransition(() => {
-      if (telegramTab && !telegramTab.closed) {
-        telegramTab.location.href = telegramUrl;
-        telegramTab.focus();
-      } else {
-        statusLine.innerHTML = 'Заявка сохранена. <a href="' + telegramUrl + '" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>.';
-      }
-    });
-  } catch (error) {
-    telegramTab?.close();
+    const response=await fetch(API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const result=await response.json().catch(()=>({}));
+    if(result.code==="PROJECT_REJECTED"){hideSubmitTransition();showAccessRestricted(result.reason||result.error);statusLine.textContent="Заявка отклонена.";return;}
+    if(!response.ok){throw new Error(result.code==="PROJECT_REVIEW"?((result.error||"Нужно уточнить задачу.")+" "+(result.reason||"")).trim():(result.error||"Не удалось выполнить анализ."));}
+    if(!result.estimate)throw new Error("ИИ не вернул расчёт стоимости. Попробуйте отправить заявку ещё раз.");
+    const telegramMessage="Привет! Хочу оставить заявку на KANWORKS.\n"+result.url;
+    const telegramUrl="https://t.me/KANEKANKAN?text="+encodeURIComponent(telegramMessage);
+    showEstimateResult(result.estimate,result,telegramUrl);
+    statusLine.textContent="Оценка готова. Проверьте стоимость и выберите дальнейшее действие.";
+    submitButton.disabled=false;submitButton.innerHTML=submitButton.dataset.originalLabel||'Отправить заявку <span>↗</span>';
+  } catch(error) {
     hideSubmitTransition();
-    statusLine.textContent = error.message || "Не удалось отправить заявку. Попробуйте ещё раз.";
-    submitButton.disabled = false;
-    submitButton.innerHTML = submitButton.dataset.originalLabel || 'Отправить заявку <span>↗</span>';
+    statusLine.textContent=error.message||"Не удалось выполнить анализ. Попробуйте ещё раз.";
+    submitButton.disabled=false;submitButton.innerHTML=submitButton.dataset.originalLabel||'Отправить заявку <span>↗</span>';
   }
 });
 
