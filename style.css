@@ -343,7 +343,6 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 .kw-restricted-panel h1{margin:28px 0 16px;font:600 clamp(34px,7vw,62px)/1.05 "Unbounded",sans-serif;letter-spacing:-.07em}
 .kw-restricted-panel p{max-width:480px;color:#aaa;font-size:13px;line-height:1.9}
 .kw-restricted-reason{padding-top:14px;border-top:1px solid #333;color:#ddd!important}
-display:flex;align-items:center;justify-content:center;padding:24px;background:#08080866;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,backdrop-filter .45s ease,visibility .35s}
 .submit-transition.is-active{opacity:1;visibility:visible;pointer-events:auto;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .ai-overlay-panel{width:min(560px,100%);max-height:min(88vh,820px);overflow:auto;padding:clamp(24px,5vw,42px);background:#101010;border:1px solid #444;border-radius:18px;box-shadow:0 28px 100px #000b;color:#f4f4f1}
 .ai-overlay-kicker{font:10px var(--font-mono);letter-spacing:.18em;color:#999;margin:0 0 18px}
@@ -621,3 +620,6 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
 .kw-restricted-panel h1{margin:28px 0 16px;font:600 clamp(34px,7vw,62px)/1.05 "Unbounded",sans-serif;letter-spacing:-.07em}
 .kw-restricted-panel p{max-width:480px;color:#aaa;font-size:13px;line-height:1.9}
 .kw-restricted-reason{padding-top:14px;border-top:1px solid #333;color:#ddd!important}
+
+/* The AI dialog is modal; keep its controls interactive above the blurred page. */
+.submit-transition,.submit-transition.is-active{pointer-events:auto!important}
