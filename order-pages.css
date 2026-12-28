@@ -116,3 +116,16 @@ body.dialog-open{overflow:hidden}
 }
 .admin-ai-result:empty { display: none; }
 .admin-ai-estimate { margin-top: 16px; }
+
+.admin-order-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0;padding:16px;border:1px solid #383836;background:#171716}
+.admin-order-total{display:grid;gap:7px;min-width:0}
+.admin-order-total span{font-size:9px;letter-spacing:.12em;color:#898984}
+.admin-order-total strong{font-size:19px;line-height:1.2;color:#f1f1ed;overflow-wrap:anywhere}
+.admin-ai-analysis{margin:16px 0;padding:18px;border:1px solid #383836;background:#151514;color:#deded9}
+.admin-ai-analysis h3,.admin-ai-analysis h4{margin:0 0 10px;font-size:10px;letter-spacing:.14em;color:#a8a8a1}
+.admin-ai-analysis h4{margin-top:18px}
+.admin-ai-analysis p,.admin-ai-analysis li{font-size:12px;line-height:1.75;color:#d0d0ca;overflow-wrap:anywhere}
+.admin-ai-analysis ul{margin:0;padding-left:19px}
+.admin-order label{display:grid;gap:8px;margin:14px 0;font-size:10px;letter-spacing:.08em;color:#c5c5bf}
+.admin-order input{width:100%;min-height:44px;padding:11px 12px;border:1px solid #393937;background:#191918;color:#f4f4f1;font:inherit;font-size:12px}
+@media(max-width:560px){.admin-order-summary{grid-template-columns:1fr}}

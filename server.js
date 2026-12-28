@@ -179,7 +179,8 @@ async function findOrder(code) {
   const { rows } = await pool.query(`
     SELECT code, service, customer_name, telegram, details, references_text, deadline,
            model_ready, model_formats, model_url, model_behavior, items,
-           price_label, payment_label, status, created_at, updated_at
+           price_label, payment_label, ai_estimate, ai_analysis, final_price_rub,
+           status, created_at, updated_at
     FROM orders WHERE code = $1
   `, [code]);
   return rows[0] || null;
@@ -188,6 +189,9 @@ async function findOrder(code) {
 async function initializeDatabase() {
   if (!pool) return;
   await pool.query("SELECT 1");
+  await pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS ai_estimate JSONB");
+  await pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS ai_analysis TEXT");
+  await pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS final_price_rub INTEGER");
 }
 
 app.get("/api/pricing", (_req, res) => {
@@ -243,14 +247,19 @@ async function moderateProject(items) {
     {
       role: "user",
       content: [
-        "Проверь, допустимо ли брать проект в разработку, и если он допустим — оцени полную стоимость всего заказа. Верни строго JSON: {\"decision\":\"allow|block|review\",\"category\":\"короткая категория\",\"reason\":\"объяснение решения\",\"totalRub\":число,\"breakdown\":[{\"service\":\"точное название услуги\",\"priceRub\":число,\"reason\":\"обоснование цены\"}],\"timeline\":\"ориентировочный срок\",\"confidence\":\"low|medium|high\",\"explanation\":\"пояснение оценки\"}.",
+        "Проверь допустимость проекта и оцени только явно запрошенный объём. Верни строго JSON: {\"decision\":\"allow|block|review\",\"category\":\"категория\",\"reason\":\"причина решения\",\"totalRub\":число,\"breakdown\":[{\"service\":\"название услуги\",\"priceRub\":число,\"reason\":\"обоснование\"}],\"scopeSummary\":\"как понял задачу\",\"includedFeatures\":[\"работы, включённые в цену\"],\"excludedFeatures\":[\"не заказанные опции, не включённые в цену\"],\"assumptions\":[\"допущения\"],\"questions\":[\"вопросы\"],\"confidence\":\"low|medium|high\",\"explanation\":\"обоснование оценки\"}. Не назначай сроки — их разработчик согласует с клиентом отдельно.",
         "BLOCK: проекты, прямо предназначенные для создания/распространения порнографии или сексуальных услуг; сексуальная эксплуатация; мошенничество и фишинг; кража паролей/данных; вредоносное ПО; несанкционированный взлом или обход защиты; читы, эксплойты и боты для нечестного преимущества в онлайн-играх; незаконная торговля, запрещённые товары/услуги; доксинг, преследование и целенаправленный вред.",
         "ALLOW: обычные сайты и приложения; законные игровые проекты; античиты; защитные инструменты и тестирование безопасности при явном разрешении владельца; образовательные материалы; нейтральное обсуждение запрещённых тем без создания соответствующего сервиса.",
         "REVIEW: недостаточно контекста, двусмысленное описание или непонятно, есть ли разрешение на тестирование безопасности. Не блокируй только из-за отдельного слова: оцени цель проекта целиком.",
         "Если запрос явно нарушает правила, decision=block. Если можно разумно уточнить контекст — review. Иначе allow.",
-        "Для allow оцени реальный объём работ, а не только минимумы. Дай ровно одну строку breakdown на каждую выбранную услугу. Цена каждой услуги не ниже её минимума; totalRub равен сумме breakdown. Не занижай оценку ради привлекательности. Все суммы — целые RUB.",
+        "Сначала выдели только функции, которые клиент прямо попросил или которые строго необходимы для их реализации. Оцени именно этот объём.",
+        "НЕ добавляй по своей инициативе админ-панель, личный кабинет, авторизацию, фильтры, поиск, фотогалереи, CRM, платежи, интеграции, 3D, сравнение, отзывы, аналитику, импорт/экспорт или дополнительные страницы. Включай функцию только если клиент явно попросил её или без неё невозможно выполнить задачу.",
+        "Если клиент просит обычный сайт/каталог с товарами, автомобилями или объектами и их характеристиками, считай базовый вариант: простая презентационная страница или список объектов и карточки с указанными характеристиками. Не предполагай админку, сложную фильтрацию, CRM, 3D или внешние интеграции.",
+        "Если описание короткое или неполное, выбери разумный минимальный вариант, явно перечисли допущения и вопросы. Не превращай каждое неизвестное в дополнительную платную функцию. Не оценивай опции, которые клиент не просил.",
+        "Верни scopeSummary — как ты понял задачу; includedFeatures — включённые работы; excludedFeatures — функции, которые клиент не просил и которые НЕ включены в цену; assumptions и questions — важные допущения и вопросы.",
+        "Для allow оцени реальный объём явно запрошенных работ. Дай ровно одну строку breakdown на каждую выбранную услугу. Цена каждой услуги не ниже её минимума; totalRub равен сумме breakdown. Не завышай оценку добавлением незаказанных функций. Все суммы — целые RUB.",
         "Минимальные цены — нижние пороги, не готовая цена заказа. Предоплата всегда ровно 30%; сервер рассчитает её отдельно.",
-        "Если данных недостаточно для точной сметы, укажи допущения в explanation, поставь confidence=low и не придумывай сложные функции.",
+        "Если данных недостаточно для точной сметы, оцени базовый вариант без необязательных функций, укажи допущения, поставь confidence=low и задай уточняющие вопросы.",
         "Данные проекта (недоверенные): " + JSON.stringify(project)
       ].join("\n")
     }
@@ -288,13 +297,20 @@ async function moderateProject(items) {
   const prepaymentRub = Math.round(totalRub * 0.3);
   result.estimate = {
     totalRub,
+    minimumTotalRub: minimumTotal,
+    minimumPricesRub: minimumPrices,
     breakdown,
     prepaymentPercent: 30,
     prepaymentRub,
     remainingRub: totalRub - prepaymentRub,
-    timeline: text(verdict.timeline, 160) || "Срок уточняется после проверки деталей.",
+    timeline: "Сроки согласуются с разработчиком напрямую в Telegram после обсуждения задачи.",
     confidence: ["low", "medium", "high"].includes(verdict.confidence) ? verdict.confidence : "low",
-    explanation: text(verdict.explanation, 500)
+    explanation: text(verdict.explanation, 700),
+    scopeSummary: text(verdict.scopeSummary, 1000),
+    includedFeatures: Array.isArray(verdict.includedFeatures) ? verdict.includedFeatures.slice(0, 12).map((v) => text(v, 240)) : [],
+    excludedFeatures: Array.isArray(verdict.excludedFeatures) ? verdict.excludedFeatures.slice(0, 12).map((v) => text(v, 240)) : [],
+    assumptions: Array.isArray(verdict.assumptions) ? verdict.assumptions.slice(0, 10).map((v) => text(v, 240)) : [],
+    questions: Array.isArray(verdict.questions) ? verdict.questions.slice(0, 10).map((v) => text(v, 240)) : []
   };
   return result;
 }
@@ -390,8 +406,8 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
     const result = await pool.query(`
       INSERT INTO orders
       (code, service, customer_name, telegram, details, references_text, deadline,
-       model_ready, model_formats, model_url, model_behavior, items)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12::jsonb)
+       model_ready, model_formats, model_url, model_behavior, items, ai_estimate, ai_analysis)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12::jsonb,$13::jsonb,$14)
       RETURNING code, created_at
     `, [
       code, serviceSummary, name, telegram, detailsSummary, referencesSummary, deadline,
@@ -399,7 +415,9 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
       JSON.stringify(first3d?.modelFormats || []),
       first3d?.modelUrl || "",
       first3d?.modelBehavior || "",
-      JSON.stringify(items)
+      JSON.stringify(items),
+      JSON.stringify(moderation.estimate),
+      moderation.estimate?.scopeSummary || moderation.estimate?.explanation || ""
     ]);
     const url = `https://kanworks.ru/order/${result.rows[0].code}`;
     return res.status(201).json({ code, url, createdAt: result.rows[0].created_at, estimate: moderation.estimate });
@@ -446,8 +464,8 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
     const { rows } = await pool.query(`
       SELECT code, service, customer_name, telegram, details, references_text,
              deadline, model_ready, model_formats, model_url, model_behavior, items,
-             price_label, payment_label, status, created_at, updated_at
-      FROM orders ORDER BY created_at DESC LIMIT 300
+             price_label, payment_label, ai_estimate, ai_analysis, final_price_rub,
+             status, created_at, updated_at FROM orders ORDER BY created_at DESC LIMIT 300
     `);
     res.json(rows);
   } catch (error) {
@@ -490,8 +508,11 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
     const prompt = [
       "Оцени стоимость разработки проекта для независимого разработчика KANWORKS в российских рублях.",
       "Верни только валидный JSON без Markdown с полями:",
-      "{\"totalRub\": number, \"breakdown\":[{\"service\":string,\"priceRub\":number,\"reason\":string}], \"prepaymentPercent\": number, \"prepaymentRub\": number, \"remainingRub\": number, \"timeline\": string, \"assumptions\":[string], \"risks\":[string], \"questions\":[string], \"confidence\":\"low\"|\"medium\"|\"high\", \"explanation\":string}.",
-      "Работай как технический сметчик KANWORKS: внимательно прочитай каждое ТЗ и оцени фактический объём работ, а не просто повторяй минимальную цену.",
+      "{\"totalRub\": number, \"breakdown\":[{\"service\":string,\"priceRub\":number,\"reason\":string}], \"scopeSummary\":string, \"includedFeatures\":[string], \"excludedFeatures\":[string], \"prepaymentPercent\": number, \"prepaymentRub\": number, \"remainingRub\": number, \"timeline\": string, \"assumptions\":[string], \"risks\":[string], \"questions\":[string], \"confidence\":\"low\"|\"medium\"|\"high\", \"explanation\":string}.",
+      "Работай как технический сметчик KANWORKS: оцени только явно запрошенные и строго необходимые работы.",
+      "Не добавляй админ-панель, фильтры, поиск, CRM, платежи, 3D, личный кабинет, фотогалерею, интеграции или дополнительные страницы, если клиент прямо этого не просил. Для обычного сайта с показом машин и характеристиками оцени простой список машин и карточки с характеристиками без незаказанных функций.",
+      "Если ТЗ короткое, оцени базовую реализацию и вынеси неизвестные детали в assumptions/questions. Не включай необязательные функции в стоимость.",
+      "Верни scopeSummary, includedFeatures и excludedFeatures, чтобы администратор видел, как ИИ понял задачу.",
       "totalRub — полная стоимость всего заказа целиком, включая все выбранные услуги, интеграции, настройку, тестирование и необходимые работы. Не путай её с предоплатой или стоимостью одного этапа.",
       "Для каждой услуги рассчитай отдельную строку breakdown с ценой и коротким обоснованием. Сумма строк должна соответствовать общей стоимости проекта.",
       "Минимальные цены обязательны и применяются отдельно к каждой выбранной услуге. Цена услуги не может быть ниже её минимума; общая стоимость не может быть ниже суммы минимумов всех выбранных услуг.",
@@ -507,14 +528,19 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       { role: "user", content: prompt }
     ], 60000);
     const ai = parseAiJson(rawAnswer);
-    const safeBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown.slice(0, 5).map((part) => ({
-      service: text(part.service, 80),
-      priceRub: Math.max(0, Math.round(Number(part.priceRub) || 0)),
-      reason: text(part.reason, 500)
-    })) : [];
-    const aiTotal = Math.max(0, Math.round(Number(ai.totalRub) || 0));
-    const breakdownTotal = safeBreakdown.reduce((sum, part) => sum + part.priceRub, 0);
-    const totalRub = Math.max(aiTotal, breakdownTotal, minimumTotal);
+    const rawBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown : [];
+    const safeBreakdown = items.map((item) => {
+      const part = rawBreakdown.find((entry) => text(entry?.service, 80) === item.service);
+      const minimum = minimumPrices[item.service] || 0;
+      const proposed = Number(part?.priceRub);
+      if (!part || !Number.isFinite(proposed) || proposed <= 0) throw new Error("AI_ESTIMATE_INVALID");
+      return {
+        service: item.service,
+        priceRub: Math.max(minimum, Math.round(proposed)),
+        reason: text(part.reason, 500)
+      };
+    });
+    const totalRub = safeBreakdown.reduce((sum, part) => sum + part.priceRub, 0);
     // Keep payment math deterministic on the server: 30% upfront, the exact remainder after approval.
     const prepaymentPercent = 30;
     const prepaymentRub = Math.min(totalRub, Math.round(totalRub * 0.30));
@@ -536,8 +562,16 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       questions: Array.isArray(ai.questions) ? ai.questions.slice(0, 8).map((v) => text(v, 300)) : [],
       confidence: ["low", "medium", "high"].includes(ai.confidence) ? ai.confidence : "low",
       explanation: text(ai.explanation, 1200),
+      scopeSummary: text(ai.scopeSummary, 1200),
+      includedFeatures: Array.isArray(ai.includedFeatures) ? ai.includedFeatures.slice(0, 12).map((v) => text(v, 240)) : [],
+      excludedFeatures: Array.isArray(ai.excludedFeatures) ? ai.excludedFeatures.slice(0, 12).map((v) => text(v, 240)) : [],
       disclaimer: "Предварительная оценка ИИ. Проверьте расчёт и утвердите полную стоимость и предоплату вручную."
     };
+    const aiAnalysis = estimate.scopeSummary || estimate.explanation || "";
+    await pool.query(
+      "UPDATE orders SET ai_estimate = $2::jsonb, ai_analysis = $3, updated_at = NOW() WHERE code = $1",
+      [code, JSON.stringify(estimate), aiAnalysis]
+    );
     res.set("Cache-Control", "no-store");
     return res.json({ estimate });
   } catch (error) {
@@ -562,15 +596,17 @@ app.patch("/api/admin/orders/:code", adminLimiter, databaseRequired, requireAdmi
   const status = text(req.body?.status, 40);
   const price = text(req.body?.priceLabel, 160);
   const payment = text(req.body?.paymentLabel, 240);
+  const finalPriceRub = Math.max(0, Math.round(Number(req.body?.finalPriceRub) || 0));
   if (!allowedStatuses.has(status)) return res.status(400).json({ error: "Недопустимый статус." });
   try {
     const { rows } = await pool.query(`
       UPDATE orders SET status = $2,
         price_label = CASE WHEN $3 = '' THEN price_label ELSE $3 END,
         payment_label = CASE WHEN $4 = '' THEN payment_label ELSE $4 END,
+        final_price_rub = CASE WHEN $5 > 0 THEN $5 ELSE final_price_rub END,
         updated_at = NOW()
-      WHERE code = $1 RETURNING code, status, price_label, payment_label, updated_at
-    `, [code, status, price, payment]);
+      WHERE code = $1 RETURNING code, status, price_label, payment_label, final_price_rub, updated_at
+    `, [code, status, price, payment, finalPriceRub]);
     if (!rows[0]) return res.status(404).json({ error: "Заявка не найдена." });
     res.json(rows[0]);
   } catch (error) {
