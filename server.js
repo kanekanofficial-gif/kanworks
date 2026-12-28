@@ -77,7 +77,7 @@ const aiEstimateLimiter = rateLimit({
   message: { error: "Слишком много AI-оценок. Попробуйте позже." }
 });
 const NEUROZAL_API_KEY = process.env.NEUROZAL_API_KEY;
-const NEUROZAL_MODEL = "deepseek-v4.1-flash-1017";
+const NEUROZAL_MODEL = "claude-sonnet-5.5";
 const NEUROZAL_API_URL = "https://api.neurozal.ru/v1/chat/completions";
 
 async function requestAI(messages, timeoutMs = 60000) {
