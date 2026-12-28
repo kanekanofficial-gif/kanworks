@@ -137,26 +137,38 @@ function showEstimateResult(quote, result, telegramUrl){
   const remaining=Number.isFinite(Number(quote?.remainingRub))?Number(quote.remainingRub):total-prepayment;
   const paymentSum=transitionLayer?.querySelector(".ai-payment-sum");if(paymentSum)paymentSum.textContent=rub(prepayment);
   const details=transitionLayer?.querySelector(".ai-estimate-details");
-  if(details)details.innerHTML=lines+'<div class="ai-price-row ai-total"><span>Полная стоимость</span><strong>'+rub(total)+'</strong></div><div class="ai-price-row"><span>Предоплата · 30%</span><strong>'+rub(prepayment)+'</strong></div><div class="ai-price-row"><span>Остаток · 70%</span><strong>'+rub(remaining)+'</strong></div><p class="ai-explanation">'+escapeHtml(quote?.explanation||"Предварительная оценка по описанию задачи.")+'</p><p class="ai-timeline">Срок: '+escapeHtml(quote?.timeline||"уточняется")+'</p>';
+  const minimumTotal=Number(quote?.minimumTotalRub)||0;
+  const minimumPrices=quote?.minimumPricesRub&&typeof quote.minimumPricesRub==="object"?quote.minimumPricesRub:{};
+  const minimumRows=breakdown.map(part=>{const minimum=Number(minimumPrices[part.service])||0;return minimum?'<div class="ai-price-row ai-minimum-row"><span>Минимум · '+escapeHtml(part.service)+'</span><strong>'+rub(minimum)+'</strong></div>':'';}).join("");
+  if(details)details.innerHTML=minimumRows+(minimumTotal?'<div class="ai-price-row"><span>Минимум за выбранные услуги</span><strong>'+rub(minimumTotal)+'</strong></div>':'')+lines+'<div class="ai-price-row ai-total"><span>Полная стоимость</span><strong>'+rub(total)+'</strong></div><div class="ai-price-row"><span>Предоплата · 30%</span><strong>'+rub(prepayment)+'</strong></div><div class="ai-price-row"><span>Остаток · 70%</span><strong>'+rub(remaining)+'</strong></div><p class="ai-explanation">'+escapeHtml(quote?.explanation||"Предварительная оценка по описанию задачи.")+'</p><p class="ai-timeline">Сроки согласуются напрямую в Telegram после обсуждения задачи.</p>';
   const accept=transitionLayer?.querySelector(".ai-accept");
   const decline=transitionLayer?.querySelector(".ai-decline");
   if(accept)accept.onclick=()=>{
+    // Reserve the tab during the user gesture; delayed popup creation may be blocked.
     const telegramTab=window.open("about:blank","_blank");
-    if(telegramTab){try{telegramTab.document.title="KANWORKS — подтверждение заявки";}catch{}}
     if(panel)panel.hidden=true;
     if(confirmation)confirmation.hidden=false;
     transitionLayer.classList.add("is-confirming");
+    let telegramOpened=false;
     const openTelegram=()=>{
+      if(telegramOpened)return;
+      telegramOpened=true;
       if(aiDialog?.open)aiDialog.close();
       closeOrder();
       transitionLayer.classList.remove("is-active","is-analyzing","is-confirming","is-success","is-checking");
       transitionLayer.setAttribute("aria-hidden","true");
-      if(telegramTab&&!telegramTab.closed){telegramTab.location.href=telegramUrl;telegramTab.focus();}
-      else if(statusLine){statusLine.innerHTML='Заявка подготовлена. <a href="'+telegramUrl+'" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>.';}
+      if(telegramTab&&!telegramTab.closed){
+        telegramTab.location.replace(telegramUrl);
+        telegramTab.focus();
+      }else if(statusLine){
+        statusLine.innerHTML='Не удалось открыть новую вкладку автоматически. <a href="'+telegramUrl+'" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>.';
+      }
     };
     if(window.KanworksDrop?.start&&window.KanworksDrop?.success){
       window.KanworksDrop.start();
       window.KanworksDrop.success(openTelegram);
+      // Do not leave an about:blank tab if the animation completion callback fails.
+      window.setTimeout(openTelegram,2200);
     }else{
       window.setTimeout(openTelegram,900);
     }
