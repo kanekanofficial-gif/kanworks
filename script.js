@@ -406,9 +406,15 @@ serviceDetails?.addEventListener("click", async (event) => {
     if (!response.ok || !result.refinedDescription) {
       throw new Error(result.error || "Не удалось улучшить ТЗ.");
     }
-    previewText.textContent = result.refinedDescription;
-    preview.dataset.ready = "true";
-    if (applyPreview) applyPreview.disabled = false;
+    if (String(field.value || "").trim() !== original) {
+      previewText.textContent = "Исходное описание изменилось во время обработки. Запустите улучшение ещё раз, чтобы не потерять новые правки.";
+      preview.dataset.ready = "false";
+      if (applyPreview) applyPreview.disabled = true;
+    } else {
+      previewText.textContent = result.refinedDescription;
+      preview.dataset.ready = "true";
+      if (applyPreview) applyPreview.disabled = false;
+    }
   } catch (error) {
     previewText.textContent = error.message || "ИИ временно недоступен. Исходное описание не изменено.";
     preview.dataset.ready = "false";
