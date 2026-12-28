@@ -85,7 +85,7 @@ const aiBriefLimiter = rateLimit({
 });
 const NEUROZAL_API_KEY = process.env.NEUROZAL_API_KEY;
 const NEUROZAL_MODEL = "claude-sonnet-5.5";
-const NEUROZAL_EDITOR_MODEL = "deepseek-v4.1-flash-1017";
+const NEUROZAL_EDITOR_MODEL = "gpt-6-luna";
 const NEUROZAL_API_URL = "https://api.neurozal.ru/v1/chat/completions";
 
 async function requestAI(messages, timeoutMs = 60000, model = NEUROZAL_MODEL) {
@@ -405,7 +405,7 @@ app.post("/api/ai/refine-brief", aiBriefLimiter, async (req, res) => {
     const refinedDescription = text(parsed.refinedDescription, 3000);
     if (refinedDescription.length < 10) throw new Error("AI_RESPONSE_INVALID");
     res.set("Cache-Control", "no-store");
-    return res.json({ refinedDescription, model: NEUROZAL_EDITOR_MODEL });
+    return res.json({ refinedDescription });
   } catch (error) {
     console.error("AI brief refinement failed:", error.message);
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
@@ -416,9 +416,9 @@ app.post("/api/ai/refine-brief", aiBriefLimiter, async (req, res) => {
       error: timedOut
         ? "ИИ-редактор не успел завершить обработку. Исходное описание сохранено."
         : rateLimited
-          ? "Лимит NeuroZAL временно исчерпан. Попробуйте позже."
+          ? "Сервис временно занят. Попробуйте позже."
           : engineBusy
-            ? "Серверы NeuroZAL сейчас перегружены. Попробуйте позже."
+            ? "Не удалось улучшить ТЗ. Попробуйте позже."
             : error?.message === "AI_API_NOT_CONFIGURED"
               ? "ИИ-редактор пока не настроен на сервере."
               : "Не удалось улучшить ТЗ. Исходное описание не изменено."
@@ -486,9 +486,9 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
         error: timedOut
           ? "ИИ не успел завершить анализ за отведённое время. Заявка не сохранена — попробуйте ещё раз."
           : rateLimited
-            ? "Лимит запросов NeuroZAL временно исчерпан. Заявка не сохранена — попробуйте позже."
+            ? "Сервис временно занят. Заявка не сохранена — попробуйте позже."
             : engineBusy
-              ? "Серверы NeuroZAL сейчас перегружены. Попробуйте ещё раз немного позже."
+              ? "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
               : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
       });
     }
@@ -725,12 +725,12 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
     const engineBusy = error?.message === "AI_PROVIDER_BUSY";
     return res.status(timedOut ? 504 : rateLimited ? 429 : engineBusy ? 503 : 502).json({
       error: timedOut
-        ? "NeuroZAL не успел завершить оценку за отведённое время. Попробуйте позже."
+        ? "Не удалось завершить оценку за отведённое время. Попробуйте позже."
         : rateLimited
-          ? "Лимит запросов NeuroZAL временно исчерпан. Попробуйте позже."
+          ? "Сервис временно занят. Попробуйте позже."
           : engineBusy
-            ? "Серверы NeuroZAL сейчас перегружены. Попробуйте позже."
-            : "Не удалось получить оценку ИИ. Проверьте настройки NeuroZAL и попробуйте позже."
+            ? "Не удалось улучшить ТЗ. Попробуйте позже."
+            : "Не удалось получить оценку ИИ. Попробуйте позже."
     });
   }
 });
