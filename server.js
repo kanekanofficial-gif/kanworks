@@ -498,7 +498,8 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       "Минимумы KANWORKS в RUB: сайты — 2500; веб-приложения — 25000; Telegram-боты — 4000; доработка проектов — 1500; 3D-модель на сайте — 1235. Эти значения — нижние пороги, а не готовая цена любого заказа.",
       "Предоплата всегда составляет ровно 30% от полной стоимости. Рассчитай prepaymentRub как 30% от totalRub, округлив до целого рубля. remainingRub = totalRub - prepaymentRub. Не предлагай другой процент.",
       "Если ТЗ неполное, не выдумывай требования: укажи допущения, риски, вопросы и низкую уверенность. Не занижай цену ради привлекательности.",
-      "Не обещай гарантированные сроки и результат. Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
+      "НЕ назначай сроки разработки, не указывай количество дней или недель и не оценивай timeline. Сроки и скорость выполнения определяет разработчик лично после общения с клиентом в Telegram. В поле timeline верни пустую строку.",
+      "Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
       "Данные проекта: " + JSON.stringify(projectBrief)
     ].join("\n");
     const rawAnswer = await requestAI([
@@ -529,7 +530,7 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       prepaymentPercent,
       prepaymentRub,
       remainingRub,
-      timeline: text(ai.timeline, 300),
+      timeline: "Сроки согласуются с разработчиком напрямую в Telegram после обсуждения задачи.",
       assumptions: Array.isArray(ai.assumptions) ? ai.assumptions.slice(0, 8).map((v) => text(v, 300)) : [],
       risks: Array.isArray(ai.risks) ? ai.risks.slice(0, 8).map((v) => text(v, 300)) : [],
       questions: Array.isArray(ai.questions) ? ai.questions.slice(0, 8).map((v) => text(v, 300)) : [],
