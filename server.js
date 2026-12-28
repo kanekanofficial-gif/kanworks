@@ -197,10 +197,9 @@ async function findOrder(code) {
 
 async function initializeDatabase() {
   if (!pool) return;
+  // Schema migrations are applied separately by the database owner.
+  // The runtime role may not own the orders table, so startup must remain read-only.
   await pool.query("SELECT 1");
-  await pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS ai_estimate JSONB");
-  await pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS ai_analysis TEXT");
-  await pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS final_price_rub INTEGER");
 }
 
 app.get("/api/pricing", (_req, res) => {
