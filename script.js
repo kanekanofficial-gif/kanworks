@@ -271,6 +271,17 @@ function renderServiceDetails() {
     return `<article class="service-detail-card">
       <div class="service-detail-title"><span>${service.number}</span><h4>${service.name}</h4></div>
       <label>Что именно нужно сделать?<textarea data-detail-service="${service.name}" name="details_${service.number}" rows="4" minlength="10" maxlength="3000" required placeholder="Опишите задачу, функции и важные детали...">${escapeHtml(draft.details)}</textarea></label>
+      <div class="ai-brief-editor">
+        <button class="ai-brief-polish" type="button" data-ai-polish-service="${service.name}"><span aria-hidden="true">✦</span> Улучшить ТЗ с ИИ <small>DeepSeek</small></button>
+        <section class="ai-brief-preview" data-ai-preview hidden aria-live="polite">
+          <div class="ai-brief-preview-heading">ПРЕМИУМ-РЕДАКЦИЯ ТЗ</div>
+          <div class="ai-brief-preview-text" data-ai-preview-text></div>
+          <div class="ai-brief-preview-actions">
+            <button type="button" data-ai-apply disabled>Применить</button>
+            <button type="button" data-ai-keep>Оставить исходное</button>
+          </div>
+        </section>
+      </div>
       <label>Ссылки или примеры <span class="optional">(необязательно)</span><input data-reference-service="${service.name}" name="references_${service.number}" maxlength="1000" placeholder="Сайт, макет, референс или файл" value="${escapeHtml(draft.references)}"></label>
     </article>`;
   }).join("");
@@ -340,6 +351,79 @@ serviceGrid?.addEventListener("click", (event) => {
   if (button) toggleService(button.dataset.serviceChoice);
 });
 serviceDetails?.addEventListener("input", saveDrafts);
+serviceDetails?.addEventListener("click", async (event) => {
+  const polishButton = event.target.closest("[data-ai-polish-service]");
+  const applyButton = event.target.closest("[data-ai-apply]");
+  const keepButton = event.target.closest("[data-ai-keep]");
+
+  if (applyButton || keepButton) {
+    const card = event.target.closest(".service-detail-card");
+    const preview = card?.querySelector("[data-ai-preview]");
+    if (applyButton && card) {
+      const field = card.querySelector("[data-detail-service]");
+      const previewText = card.querySelector("[data-ai-preview-text]");
+      const serviceName = field?.dataset.detailService;
+      if (field && previewText && serviceName) {
+        field.value = previewText.textContent || "";
+        const draft = drafts.get(serviceName) || { details: "", references: "" };
+        draft.details = field.value;
+        drafts.set(serviceName, draft);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+    if (preview) preview.hidden = true;
+    return;
+  }
+
+  if (!polishButton || polishButton.disabled) return;
+  const card = polishButton.closest(".service-detail-card");
+  const field = card?.querySelector("[data-detail-service]");
+  const preview = card?.querySelector("[data-ai-preview]");
+  const previewText = card?.querySelector("[data-ai-preview-text]");
+  const serviceName = polishButton.dataset.aiPolishService;
+  const original = String(field?.value || "").trim();
+  if (!field || !preview || !previewText || original.length < 10) {
+    if (statusLine) statusLine.textContent = "Сначала добавьте описание проекта (не менее 10 символов).";
+    field?.focus();
+    return;
+  }
+
+  saveDrafts();
+  polishButton.disabled = true;
+  polishButton.dataset.originalLabel = polishButton.innerHTML;
+  polishButton.innerHTML = '<span aria-hidden="true">✦</span> ИИ редактирует ТЗ… <small>DeepSeek</small>';
+  preview.hidden = false;
+  const applyPreview = card.querySelector("[data-ai-apply]");
+  if (applyPreview) applyPreview.disabled = true;
+  previewText.textContent = "DeepSeek структурирует описание и сохраняет исходный объём требований…";
+  try {
+    const response = await fetch(API_BASE + "/api/ai/refine-brief", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ service: serviceName, description: original })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.refinedDescription) {
+      throw new Error(result.error || "Не удалось улучшить ТЗ.");
+    }
+    if (String(field.value || "").trim() !== original) {
+      previewText.textContent = "Исходное описание изменилось во время обработки. Запустите улучшение ещё раз, чтобы не потерять новые правки.";
+      preview.dataset.ready = "false";
+      if (applyPreview) applyPreview.disabled = true;
+    } else {
+      previewText.textContent = result.refinedDescription;
+      preview.dataset.ready = "true";
+      if (applyPreview) applyPreview.disabled = false;
+    }
+  } catch (error) {
+    previewText.textContent = error.message || "ИИ временно недоступен. Исходное описание не изменено.";
+    preview.dataset.ready = "false";
+    if (applyPreview) applyPreview.disabled = true;
+  } finally {
+    polishButton.disabled = false;
+    polishButton.innerHTML = polishButton.dataset.originalLabel || "✦ Улучшить ТЗ с ИИ";
+  }
+});
 closeButton?.addEventListener("click", () => {const ring=closeButton.querySelector(".press-ring");closeButton.classList.add("is-folded");if(ring){ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");}window.setTimeout(closeOrder,180);});
 dialog?.addEventListener("click", (event) => {
   if (event.target === dialog) closeOrder();

@@ -666,3 +666,22 @@ body{font-family:"DM Sans","Manrope",Arial,sans-serif}
   .ai-dialog::backdrop,.submit-transition{transition:none!important}
   .ai-analysis-state,.ai-result-state:not([hidden]),.ai-error-state:not([hidden]){animation:none!important}
 }
+
+
+/* KANWORKS AI premium brief editor */
+.ai-brief-editor{margin:-5px 0 18px;display:grid;gap:12px}
+.ai-brief-polish{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 15px;border:1px solid #444;border-radius:3px;background:#171717;color:#f4f4f1;font:600 11px/1 var(--font-mono);letter-spacing:.02em;cursor:pointer;transition:background .25s ease,border-color .25s ease,transform .25s ease}
+.ai-brief-polish>span{font-size:17px;color:#d7c2ff}
+.ai-brief-polish small{margin-left:3px;color:#999;font:9px/1 var(--font-mono);text-transform:uppercase}
+.ai-brief-polish:hover:not(:disabled){background:#222;border-color:#888;transform:translateY(-1px)}
+.ai-brief-polish:disabled{opacity:.65;cursor:wait}
+.ai-brief-preview{padding:16px;border:1px solid #49424f;border-radius:3px;background:#151416;display:grid;gap:13px}
+.ai-brief-preview[hidden]{display:none}
+.ai-brief-preview-heading{font:9px/1.4 var(--font-mono);letter-spacing:.16em;color:#cbb6ed}
+.ai-brief-preview-text{max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8e6e9;font-size:12px;line-height:1.75}
+.ai-brief-preview-actions{display:flex;flex-wrap:wrap;gap:9px}
+.ai-brief-preview-actions button{min-height:36px;padding:0 13px;border:1px solid #555;border-radius:3px;background:#f4f4f1;color:#111;font:600 10px/1 var(--font-mono);cursor:pointer}
+.ai-brief-preview-actions button+button{background:transparent;color:#ddd}
+.ai-brief-preview-actions button:hover{border-color:#aaa}
+@media(max-width:560px){.ai-brief-polish{width:100%;justify-content:center}.ai-brief-preview{padding:13px}.ai-brief-preview-actions{display:grid;grid-template-columns:1fr}.ai-brief-preview-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.ai-brief-polish{transition:none}}
