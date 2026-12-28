@@ -85,7 +85,7 @@ const aiBriefLimiter = rateLimit({
 });
 const NEUROZAL_API_KEY = process.env.NEUROZAL_API_KEY;
 const NEUROZAL_MODEL = "claude-sonnet-5.5";
-const NEUROZAL_EDITOR_MODEL = "DeepSeek-V4.1-Flash-1017";
+const NEUROZAL_EDITOR_MODEL = "deepseek-v4.1-flash-1017";
 const NEUROZAL_API_URL = "https://api.neurozal.ru/v1/chat/completions";
 
 async function requestAI(messages, timeoutMs = 60000, model = NEUROZAL_MODEL) {
