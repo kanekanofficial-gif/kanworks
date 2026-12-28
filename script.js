@@ -395,7 +395,7 @@ serviceDetails?.addEventListener("click", async (event) => {
   preview.hidden = false;
   const applyPreview = card.querySelector("[data-ai-apply]");
   if (applyPreview) applyPreview.disabled = true;
-  previewText.textContent = "DeepSeek структурирует описание и сохраняет исходный объём требований…";
+  previewText.textContent = "Редактирование описания с сохранением исходных требований…";
   try {
     const response = await fetch(API_BASE + "/api/ai/refine-brief", {
       method: "POST",
@@ -416,7 +416,7 @@ serviceDetails?.addEventListener("click", async (event) => {
       if (applyPreview) applyPreview.disabled = false;
     }
   } catch (error) {
-    previewText.textContent = error.message || "ИИ временно недоступен. Исходное описание не изменено.";
+    previewText.textContent = "Не удалось улучшить ТЗ. Попробуйте позже. Исходное описание не изменено.";
     preview.dataset.ready = "false";
     if (applyPreview) applyPreview.disabled = true;
   } finally {
