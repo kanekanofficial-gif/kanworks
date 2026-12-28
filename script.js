@@ -277,7 +277,7 @@ function renderServiceDetails() {
           <div class="ai-brief-preview-heading">ПРЕМИУМ-РЕДАКЦИЯ ТЗ</div>
           <div class="ai-brief-preview-text" data-ai-preview-text></div>
           <div class="ai-brief-preview-actions">
-            <button type="button" data-ai-apply>Применить</button>
+            <button type="button" data-ai-apply disabled>Применить</button>
             <button type="button" data-ai-keep>Оставить исходное</button>
           </div>
         </section>
@@ -393,6 +393,8 @@ serviceDetails?.addEventListener("click", async (event) => {
   polishButton.dataset.originalLabel = polishButton.innerHTML;
   polishButton.innerHTML = '<span aria-hidden="true">✦</span> ИИ редактирует ТЗ… <small>DeepSeek</small>';
   preview.hidden = false;
+  const applyPreview = card.querySelector("[data-ai-apply]");
+  if (applyPreview) applyPreview.disabled = true;
   previewText.textContent = "DeepSeek структурирует описание и сохраняет исходный объём требований…";
   try {
     const response = await fetch(API_BASE + "/api/ai/refine-brief", {
@@ -406,9 +408,11 @@ serviceDetails?.addEventListener("click", async (event) => {
     }
     previewText.textContent = result.refinedDescription;
     preview.dataset.ready = "true";
+    if (applyPreview) applyPreview.disabled = false;
   } catch (error) {
     previewText.textContent = error.message || "ИИ временно недоступен. Исходное описание не изменено.";
     preview.dataset.ready = "false";
+    if (applyPreview) applyPreview.disabled = true;
   } finally {
     polishButton.disabled = false;
     polishButton.innerHTML = polishButton.dataset.originalLabel || "✦ Улучшить ТЗ с ИИ";
