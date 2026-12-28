@@ -1,0 +1,39 @@
+
+/* SEO service pages — retain the existing KANWORKS visual system */
+.service-seo-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.service-seo-links a{font-size:11px;color:#b9b9b3;border-bottom:1px solid #555;padding-bottom:5px}
+.service-seo-links a:hover{color:#fff;border-color:#fff}
+.service-seo-links a span{margin-left:7px;color:#888}
+.service-page-header{justify-content:space-between}
+.service-page-hero{padding-top:110px;padding-bottom:95px;border-bottom:1px solid var(--line)}
+.service-page-hero h1{max-width:900px;margin:30px 0 24px;font:700 clamp(46px,7vw,82px)/1.02 var(--font-display);letter-spacing:-.075em}
+.service-page-lead{max-width:720px;color:#aaa;font-size:15px;line-height:1.9}
+.service-page-actions{display:flex;align-items:center;gap:28px;margin-top:30px}
+.service-page-price{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;max-width:520px;margin-top:70px;padding:20px 0;border-top:1px solid #444;border-bottom:1px solid #444}
+.service-page-price span{font-size:11px;color:#999}
+.service-page-price strong{font:500 19px var(--font-mono);color:#f4f4f1}
+.service-page-price small{grid-column:1/-1;color:#777;font-size:10px;line-height:1.6}
+.service-page-content{display:grid;grid-template-columns:1fr 1fr;gap:0 70px;padding-top:25px;padding-bottom:110px}
+.service-detail-section{padding:55px 0;border-bottom:1px solid var(--line)}
+.service-detail-section h2{margin:18px 0 20px;font:600 clamp(25px,3vw,34px)/1.15 var(--font-heading);letter-spacing:-.05em}
+.service-detail-section p,.service-detail-section li{color:#a5a59f;font-size:12px;line-height:1.95}
+.service-detail-section p{margin:0 0 14px}
+.service-detail-section ul,.service-detail-section ol{padding-left:20px;margin:0}
+.service-detail-section li{padding:3px 0}
+.service-page-faq{grid-column:1/-1}
+.service-page-faq h2{margin-bottom:28px}
+.service-faq-list{border-top:1px solid var(--line)}
+.service-faq-item{border-bottom:1px solid var(--line)}
+.service-faq-item summary{display:flex;justify-content:space-between;gap:20px;align-items:center;cursor:pointer;list-style:none;padding:20px 2px;font-size:13px;font-weight:600}
+.service-faq-item summary::-webkit-details-marker{display:none}
+.service-faq-item summary span{color:#888;font-size:18px}
+.service-faq-item p{max-width:760px;padding:0 35px 20px 2px;margin:0}
+.service-page-cta{padding:65px;background:#e9e9e4;color:#111;margin-bottom:80px}
+.service-page-cta .section-kicker{color:#666}
+.service-page-cta h2{font:700 clamp(42px,6vw,66px)/1.02 var(--font-display);letter-spacing:-.07em;margin:28px 0 15px}
+.service-page-cta .muted{color:#777}
+.service-page-cta p{max-width:450px;color:#555;font-size:12px;line-height:1.8;margin:0 0 25px}
+.service-page-cta .button{background:#111;color:#fff}
+.service-page-footer{gap:20px;flex-wrap:wrap}
+@media(max-width:700px){.service-page-content{grid-template-columns:1fr;gap:0;padding-bottom:80px}.service-page-faq{grid-column:auto}.service-page-hero{padding-top:75px;padding-bottom:65px}.service-page-hero h1{font-size:clamp(43px,11vw,64px)}.service-page-lead{font-size:13px}.service-page-price{margin-top:48px}.service-page-cta{padding:38px 25px}.service-page-actions{align-items:flex-start;flex-direction:column;gap:20px}.service-page-footer{display:flex;min-height:110px}}
+@media(prefers-reduced-motion:reduce){.service-seo-links a{transition:none}}
