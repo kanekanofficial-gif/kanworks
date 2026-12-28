@@ -76,25 +76,32 @@ const aiEstimateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Слишком много AI-оценок. Попробуйте позже." }
 });
-const HELI_API_KEY = process.env.HELI_API_KEY;
-const HELI_MODEL = process.env.HELI_MODEL || "z-ai/glm-5.3:free";
-const HELI_FALLBACK_MODEL = process.env.HELI_FALLBACK_MODEL || "google/gemma-4-31b-it:free";
+const FREEAI_API_KEY = process.env.FREEAI_API_KEY;
+const FREEAI_MODEL = process.env.FREEAI_MODEL || "auto";
 
-async function requestHeliModel(model, messages, timeoutMs) {
-  const upstream = await fetch("https://getheli.ru/v1/chat/completions", {
+async function requestAI(messages, timeoutMs = 60000) {
+  if (!FREEAI_API_KEY) throw new Error("FREEAI_API_NOT_CONFIGURED");
+
+  const upstream = await fetch("https://api.free.ai/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${HELI_API_KEY}`,
+      Authorization: `Bearer ${FREEAI_API_KEY}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ model, messages, stream: false }),
+    body: JSON.stringify({ model: FREEAI_MODEL, messages, stream: false }),
     signal: AbortSignal.timeout(timeoutMs)
   });
 
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
-    console.error("Heli API failed:", model, upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
-    throw new Error(upstream.status === 429 ? "HELI_RATE_LIMITED" : "HELI_API_REQUEST_FAILED");
+    console.error("Free.ai API failed:", upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
+    const error = new Error(
+      upstream.status === 503 ? "FREEAI_BUSY"
+        : upstream.status === 429 ? "FREEAI_RATE_LIMITED"
+          : "FREEAI_API_REQUEST_FAILED"
+    );
+    error.status = upstream.status;
+    throw error;
   }
 
   const messageContent = data.choices?.[0]?.message?.content;
@@ -105,24 +112,10 @@ async function requestHeliModel(model, messages, timeoutMs) {
       : "";
 
   if (!raw.trim()) {
-    console.error("Heli returned an empty or unsupported response:", model, JSON.stringify(data).slice(0, 1000));
-    throw new Error("HELI_RESPONSE_INVALID");
+    console.error("Free.ai returned an empty or unsupported response:", JSON.stringify(data).slice(0, 1000));
+    throw new Error("FREEAI_RESPONSE_INVALID");
   }
   return raw;
-}
-
-async function requestHeli(messages, timeoutMs = 60000) {
-  if (!HELI_API_KEY) throw new Error("HELI_API_NOT_CONFIGURED");
-
-  try {
-    return await requestHeliModel(HELI_MODEL, messages, timeoutMs);
-  } catch (error) {
-    if (error?.message !== "HELI_RATE_LIMITED" || !HELI_FALLBACK_MODEL || HELI_FALLBACK_MODEL === HELI_MODEL) {
-      throw error;
-    }
-    console.warn("Heli primary model is rate limited; trying fallback model:", HELI_FALLBACK_MODEL);
-    return requestHeliModel(HELI_FALLBACK_MODEL, messages, timeoutMs);
-  }
 }
 function getMinimumPrices() {
   try {
@@ -226,8 +219,8 @@ app.post("/api/admin/session", adminLimiter, (req, res) => {
 
 
 async function moderateProject(items) {
-  if (!HELI_API_KEY) {
-    throw new Error("HELI_API_NOT_CONFIGURED");
+  if (!FREEAI_API_KEY) {
+    throw new Error("FREEAI_API_NOT_CONFIGURED");
   }
   const minimumPrices = getMinimumPrices();
   const minimumTotal = items.reduce((sum, item) => sum + (minimumPrices[item.service] || 0), 0);
@@ -262,7 +255,7 @@ async function moderateProject(items) {
       ].join("\n")
     }
   ];
-  const raw = await requestHeli(messages, 60000);
+  const raw = await requestAI(messages, 60000);
   const verdict = parseAiJson(raw);
   if (!["allow", "block", "review"].includes(verdict.decision)) {
     throw new Error("AI_MODERATION_INVALID");
@@ -359,14 +352,17 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
     } catch (error) {
       console.error("Order moderation unavailable:", error.message);
       const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-      const rateLimited = error?.message === "HELI_RATE_LIMITED";
+      const rateLimited = error?.message === "FREEAI_RATE_LIMITED";
+      const engineBusy = error?.message === "FREEAI_BUSY";
       return res.status(timedOut ? 504 : rateLimited ? 429 : 503).json({
-        code: timedOut ? "AI_TIMEOUT" : rateLimited ? "AI_RATE_LIMITED" : "MODERATION_UNAVAILABLE",
+        code: timedOut ? "AI_TIMEOUT" : rateLimited ? "AI_RATE_LIMITED" : engineBusy ? "AI_ENGINE_BUSY" : "MODERATION_UNAVAILABLE",
         error: timedOut
           ? "ИИ не успел завершить анализ за отведённое время. Заявка не сохранена — попробуйте ещё раз."
           : rateLimited
-            ? "Основная и резервная модели ИИ сейчас перегружены. Подождите минуту и попробуйте ещё раз."
-            : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
+            ? "Лимит запросов Free.ai временно исчерпан. Заявка не сохранена — попробуйте позже."
+            : engineBusy
+              ? "Серверы ИИ Free.ai сейчас перегружены. Токены за этот запрос не списываются. Попробуйте ещё раз немного позже."
+              : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
       });
     }
     if (moderation.decision === "block") {
@@ -462,8 +458,8 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
 
 
 app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired, requireAdmin, async (req, res) => {
-  if (!HELI_API_KEY) {
-    return res.status(503).json({ error: "Heli API не настроен в переменных окружения Render." });
+  if (!FREEAI_API_KEY) {
+    return res.status(503).json({ error: "Free.ai API не настроен в переменных окружения Render." });
   }
   const code = text(req.params.code, 24);
   if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
@@ -505,7 +501,7 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       "Не обещай гарантированные сроки и результат. Не включай личные данные заказчика. Все суммы — целые числа в RUB.",
       "Данные проекта: " + JSON.stringify(projectBrief)
     ].join("\n");
-    const rawAnswer = await requestHeli([
+    const rawAnswer = await requestAI([
       { role: "system", content: "Ты аккуратный технический оценщик проектов. Не придумывай факты и цены сайта. Возвращай только JSON." },
       { role: "user", content: prompt }
     ], 60000);
@@ -546,13 +542,16 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
   } catch (error) {
     console.error("AI estimate failed:", error.message);
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-    const rateLimited = error?.message === "HELI_RATE_LIMITED";
-    return res.status(timedOut ? 504 : rateLimited ? 429 : 502).json({
+    const rateLimited = error?.message === "FREEAI_RATE_LIMITED";
+    const engineBusy = error?.message === "FREEAI_BUSY";
+    return res.status(timedOut ? 504 : rateLimited ? 429 : engineBusy ? 503 : 502).json({
       error: timedOut
-        ? "Heli не успел завершить оценку за отведённое время. Попробуйте позже."
+        ? "Free.ai не успел завершить оценку за отведённое время. Попробуйте позже."
         : rateLimited
-          ? "Лимит запросов Heli временно исчерпан. Попробуйте позже."
-          : "Не удалось получить оценку ИИ. Проверьте настройки Heli и попробуйте позже."
+          ? "Лимит запросов Free.ai временно исчерпан. Попробуйте позже."
+          : engineBusy
+            ? "Серверы ИИ Free.ai сейчас перегружены. Попробуйте позже."
+            : "Не удалось получить оценку ИИ. Проверьте настройки Free.ai и попробуйте позже."
     });
   }
 });
