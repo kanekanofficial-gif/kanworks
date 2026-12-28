@@ -588,7 +588,7 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
 
 app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired, requireAdmin, async (req, res) => {
   if (!NEUROZAL_API_KEY) {
-    return res.status(503).json({ error: "NeuroZAL API не настроен: добавьте NEUROZAL_API_KEY в переменные окружения Render." });
+    return res.status(503).json({ error: "Автоматическая оценка временно недоступна." });
   }
   const code = text(req.params.code, 24);
   if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
