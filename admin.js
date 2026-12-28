@@ -87,8 +87,6 @@ function renderOrders(orders) {
       const data = await request(path, { method:"POST", body:"{}" });
       const e = data.estimate;
       const rub = (value) => new Intl.NumberFormat("ru-RU").format(Number(value) || 0) + " ₽";
-      card.querySelector(".admin-price").value = "Полная стоимость: " + rub(e.totalRub);
-      card.querySelector(".admin-payment").value = "Предоплата 30%: " + rub(e.prepaymentRub) + "; остаток к доплате: " + rub(e.remainingRub);
       card.querySelector(".admin-final-price").value = String(e.totalRub || "");
       const upfront = Math.round((Number(e.totalRub) || 0) * 0.30);
       card.querySelector(".admin-payment").value = "Предоплата 30%: " + rub(upfront) + "; остаток: " + rub((Number(e.totalRub)||0)-upfront);
