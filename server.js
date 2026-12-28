@@ -78,7 +78,19 @@ const aiEstimateLimiter = rateLimit({
 });
 const HELI_API_KEY = process.env.HELI_API_KEY;
 const HELI_MODEL = process.env.HELI_MODEL || "z-ai/glm-5.3:free";
-const HELI_FALLBACK_MODEL = process.env.HELI_FALLBACK_MODEL || "google/gemma-4-31b-it:free";
+// Free-model availability changes frequently. Keep several independent providers
+// in the fallback pool so one overloaded model does not immediately fail the order.
+const DEFAULT_HELI_FALLBACK_MODELS = [
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "prime-intellect/intellect-4:free"
+];
+const HELI_FALLBACK_MODELS = [...new Set([
+  ...(process.env.HELI_FALLBACK_MODELS
+    ? process.env.HELI_FALLBACK_MODELS.split(",")
+    : [process.env.HELI_FALLBACK_MODEL, ...DEFAULT_HELI_FALLBACK_MODELS]),
+].map((model) => String(model || "").trim()).filter(Boolean))];
 
 async function requestHeliModel(model, messages, timeoutMs) {
   const upstream = await fetch("https://getheli.ru/v1/chat/completions", {
@@ -93,8 +105,11 @@ async function requestHeliModel(model, messages, timeoutMs) {
 
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
+    const retryAfter = upstream.headers.get("retry-after");
     console.error("Heli API failed:", model, upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
-    throw new Error(upstream.status === 429 ? "HELI_RATE_LIMITED" : "HELI_API_REQUEST_FAILED");
+    const error = new Error(upstream.status === 429 ? "HELI_RATE_LIMITED" : "HELI_API_REQUEST_FAILED");
+    if (retryAfter) error.retryAfter = retryAfter;
+    throw error;
   }
 
   const messageContent = data.choices?.[0]?.message?.content;
@@ -114,15 +129,19 @@ async function requestHeliModel(model, messages, timeoutMs) {
 async function requestHeli(messages, timeoutMs = 60000) {
   if (!HELI_API_KEY) throw new Error("HELI_API_NOT_CONFIGURED");
 
-  try {
-    return await requestHeliModel(HELI_MODEL, messages, timeoutMs);
-  } catch (error) {
-    if (error?.message !== "HELI_RATE_LIMITED" || !HELI_FALLBACK_MODEL || HELI_FALLBACK_MODEL === HELI_MODEL) {
-      throw error;
+  const models = [HELI_MODEL, ...HELI_FALLBACK_MODELS.filter((model) => model !== HELI_MODEL)];
+  let lastRateLimitError;
+  for (const model of models) {
+    try {
+      return await requestHeliModel(model, messages, timeoutMs);
+    } catch (error) {
+      if (error?.message !== "HELI_RATE_LIMITED") throw error;
+      lastRateLimitError = error;
+      console.warn("Heli model is rate limited; trying next fallback:", model);
     }
-    console.warn("Heli primary model is rate limited; trying fallback model:", HELI_FALLBACK_MODEL);
-    return requestHeliModel(HELI_FALLBACK_MODEL, messages, timeoutMs);
   }
+
+  throw lastRateLimitError || new Error("HELI_RATE_LIMITED");
 }
 function getMinimumPrices() {
   try {
