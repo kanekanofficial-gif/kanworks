@@ -272,9 +272,9 @@ function renderServiceDetails() {
       <div class="service-detail-title"><span>${service.number}</span><h4>${service.name}</h4></div>
       <label>Что именно нужно сделать?<textarea data-detail-service="${service.name}" name="details_${service.number}" rows="4" minlength="10" maxlength="3000" required placeholder="Опишите задачу, функции и важные детали...">${escapeHtml(draft.details)}</textarea></label>
       <div class="ai-brief-editor">
-        <button class="ai-brief-polish" type="button" data-ai-polish-service="${service.name}"><span aria-hidden="true">✦</span> Улучшить ТЗ с ИИ <small>DeepSeek</small></button>
+        <button class="ai-brief-polish" type="button" data-ai-polish-service="${service.name}">Улучшить ТЗ</button>
         <section class="ai-brief-preview" data-ai-preview hidden aria-live="polite">
-          <div class="ai-brief-preview-heading">ПРЕМИУМ-РЕДАКЦИЯ ТЗ</div>
+          <div class="ai-brief-preview-heading">РЕЗУЛЬТАТ РЕДАКТИРОВАНИЯ</div>
           <div class="ai-brief-preview-text" data-ai-preview-text></div>
           <div class="ai-brief-preview-actions">
             <button type="button" data-ai-apply disabled>Применить</button>
@@ -391,7 +391,7 @@ serviceDetails?.addEventListener("click", async (event) => {
   saveDrafts();
   polishButton.disabled = true;
   polishButton.dataset.originalLabel = polishButton.innerHTML;
-  polishButton.innerHTML = '<span aria-hidden="true">✦</span> ИИ редактирует ТЗ… <small>DeepSeek</small>';
+  polishButton.textContent = "Редактирование…";
   preview.hidden = false;
   const applyPreview = card.querySelector("[data-ai-apply]");
   if (applyPreview) applyPreview.disabled = true;
@@ -421,7 +421,7 @@ serviceDetails?.addEventListener("click", async (event) => {
     if (applyPreview) applyPreview.disabled = true;
   } finally {
     polishButton.disabled = false;
-    polishButton.innerHTML = polishButton.dataset.originalLabel || "✦ Улучшить ТЗ с ИИ";
+    polishButton.textContent = "Улучшить ТЗ";
   }
 });
 closeButton?.addEventListener("click", () => {const ring=closeButton.querySelector(".press-ring");closeButton.classList.add("is-folded");if(ring){ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");}window.setTimeout(closeOrder,180);});
