@@ -297,11 +297,13 @@ async function moderateProject(items) {
   const prepaymentRub = Math.round(totalRub * 0.3);
   result.estimate = {
     totalRub,
+    minimumTotalRub: minimumTotal,
+    minimumPricesRub: minimumPrices,
     breakdown,
     prepaymentPercent: 30,
     prepaymentRub,
     remainingRub: totalRub - prepaymentRub,
-    timeline: text(verdict.timeline, 160) || "Срок уточняется после проверки деталей.",
+    timeline: "Сроки согласуются с разработчиком напрямую в Telegram после обсуждения задачи.",
     confidence: ["low", "medium", "high"].includes(verdict.confidence) ? verdict.confidence : "low",
     explanation: text(verdict.explanation, 700),
     scopeSummary: text(verdict.scopeSummary, 1000),
@@ -526,14 +528,19 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
       { role: "user", content: prompt }
     ], 60000);
     const ai = parseAiJson(rawAnswer);
-    const safeBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown.slice(0, 5).map((part) => ({
-      service: text(part.service, 80),
-      priceRub: Math.max(0, Math.round(Number(part.priceRub) || 0)),
-      reason: text(part.reason, 500)
-    })) : [];
-    const aiTotal = Math.max(0, Math.round(Number(ai.totalRub) || 0));
-    const breakdownTotal = safeBreakdown.reduce((sum, part) => sum + part.priceRub, 0);
-    const totalRub = Math.max(aiTotal, breakdownTotal, minimumTotal);
+    const rawBreakdown = Array.isArray(ai.breakdown) ? ai.breakdown : [];
+    const safeBreakdown = items.map((item) => {
+      const part = rawBreakdown.find((entry) => text(entry?.service, 80) === item.service);
+      const minimum = minimumPrices[item.service] || 0;
+      const proposed = Number(part?.priceRub);
+      if (!part || !Number.isFinite(proposed) || proposed <= 0) throw new Error("AI_ESTIMATE_INVALID");
+      return {
+        service: item.service,
+        priceRub: Math.max(minimum, Math.round(proposed)),
+        reason: text(part.reason, 500)
+      };
+    });
+    const totalRub = safeBreakdown.reduce((sum, part) => sum + part.priceRub, 0);
     // Keep payment math deterministic on the server: 30% upfront, the exact remainder after approval.
     const prepaymentPercent = 30;
     const prepaymentRub = Math.min(totalRub, Math.round(totalRub * 0.30));
