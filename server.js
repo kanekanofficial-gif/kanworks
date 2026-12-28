@@ -76,29 +76,30 @@ const aiEstimateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Слишком много AI-оценок. Попробуйте позже." }
 });
-const FREEAI_API_KEY = process.env.FREEAI_API_KEY;
-const FREEAI_MODEL = process.env.FREEAI_MODEL || "auto";
+const NEUROZAL_API_KEY = process.env.NEUROZAL_API_KEY;
+const NEUROZAL_MODEL = "gpt-6-luna";
+const NEUROZAL_API_URL = "https://api.neurozal.ru/v1/chat/completions";
 
 async function requestAI(messages, timeoutMs = 60000) {
-  if (!FREEAI_API_KEY) throw new Error("FREEAI_API_NOT_CONFIGURED");
+  if (!NEUROZAL_API_KEY) throw new Error("AI_API_NOT_CONFIGURED");
 
-  const upstream = await fetch("https://api.free.ai/v1/chat/completions", {
+  const upstream = await fetch(NEUROZAL_API_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${FREEAI_API_KEY}`,
+      Authorization: `Bearer ${NEUROZAL_API_KEY}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ model: FREEAI_MODEL, messages, stream: false }),
+    body: JSON.stringify({ model: NEUROZAL_MODEL, messages, stream: false }),
     signal: AbortSignal.timeout(timeoutMs)
   });
 
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
-    console.error("Free.ai API failed:", upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
+    console.error("NeuroZAL API failed:", upstream.status, JSON.stringify(data.error || data).slice(0, 1000));
     const error = new Error(
-      upstream.status === 503 ? "FREEAI_BUSY"
-        : upstream.status === 429 ? "FREEAI_RATE_LIMITED"
-          : "FREEAI_API_REQUEST_FAILED"
+      upstream.status === 503 ? "AI_PROVIDER_BUSY"
+        : upstream.status === 429 ? "AI_RATE_LIMITED"
+          : "AI_PROVIDER_REQUEST_FAILED"
     );
     error.status = upstream.status;
     throw error;
@@ -112,8 +113,8 @@ async function requestAI(messages, timeoutMs = 60000) {
       : "";
 
   if (!raw.trim()) {
-    console.error("Free.ai returned an empty or unsupported response:", JSON.stringify(data).slice(0, 1000));
-    throw new Error("FREEAI_RESPONSE_INVALID");
+    console.error("NeuroZAL returned an empty or unsupported response:", JSON.stringify(data).slice(0, 1000));
+    throw new Error("AI_RESPONSE_INVALID");
   }
   return raw;
 }
@@ -223,8 +224,8 @@ app.post("/api/admin/session", adminLimiter, (req, res) => {
 
 
 async function moderateProject(items) {
-  if (!FREEAI_API_KEY) {
-    throw new Error("FREEAI_API_NOT_CONFIGURED");
+  if (!NEUROZAL_API_KEY) {
+    throw new Error("AI_API_NOT_CONFIGURED");
   }
   const minimumPrices = getMinimumPrices();
   const minimumTotal = items.reduce((sum, item) => sum + (minimumPrices[item.service] || 0), 0);
@@ -393,16 +394,16 @@ app.post("/api/orders", orderLimiter, databaseRequired, async (req, res) => {
     } catch (error) {
       console.error("Order moderation unavailable:", error.message);
       const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-      const rateLimited = error?.message === "FREEAI_RATE_LIMITED";
-      const engineBusy = error?.message === "FREEAI_BUSY";
+      const rateLimited = error?.message === "AI_RATE_LIMITED";
+      const engineBusy = error?.message === "AI_PROVIDER_BUSY";
       return res.status(timedOut ? 504 : rateLimited ? 429 : 503).json({
         code: timedOut ? "AI_TIMEOUT" : rateLimited ? "AI_RATE_LIMITED" : engineBusy ? "AI_ENGINE_BUSY" : "MODERATION_UNAVAILABLE",
         error: timedOut
           ? "ИИ не успел завершить анализ за отведённое время. Заявка не сохранена — попробуйте ещё раз."
           : rateLimited
-            ? "Лимит запросов Free.ai временно исчерпан. Заявка не сохранена — попробуйте позже."
+            ? "Лимит запросов NeuroZAL временно исчерпан. Заявка не сохранена — попробуйте позже."
             : engineBusy
-              ? "Серверы ИИ Free.ai сейчас перегружены. Токены за этот запрос не списываются. Попробуйте ещё раз немного позже."
+              ? "Серверы NeuroZAL сейчас перегружены. Попробуйте ещё раз немного позже."
               : "Автоматическая проверка временно недоступна. Заявка не сохранена — попробуйте позже."
       });
     }
@@ -501,8 +502,8 @@ app.get("/api/admin/orders", adminLimiter, databaseRequired, requireAdmin, async
 
 
 app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired, requireAdmin, async (req, res) => {
-  if (!FREEAI_API_KEY) {
-    return res.status(503).json({ error: "Free.ai API не настроен в переменных окружения Render." });
+  if (!NEUROZAL_API_KEY) {
+    return res.status(503).json({ error: "NeuroZAL API не настроен: добавьте NEUROZAL_API_KEY в переменные окружения Render." });
   }
   const code = text(req.params.code, 24);
   if (!/^[A-Za-z0-9_-]{20,24}$/.test(code)) return res.status(404).json({ error: "Заявка не найдена." });
@@ -618,16 +619,16 @@ app.post("/api/admin/orders/:code/estimate", aiEstimateLimiter, databaseRequired
   } catch (error) {
     console.error("AI estimate failed:", error.message);
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-    const rateLimited = error?.message === "FREEAI_RATE_LIMITED";
-    const engineBusy = error?.message === "FREEAI_BUSY";
+    const rateLimited = error?.message === "AI_RATE_LIMITED";
+    const engineBusy = error?.message === "AI_PROVIDER_BUSY";
     return res.status(timedOut ? 504 : rateLimited ? 429 : engineBusy ? 503 : 502).json({
       error: timedOut
-        ? "Free.ai не успел завершить оценку за отведённое время. Попробуйте позже."
+        ? "NeuroZAL не успел завершить оценку за отведённое время. Попробуйте позже."
         : rateLimited
-          ? "Лимит запросов Free.ai временно исчерпан. Попробуйте позже."
+          ? "Лимит запросов NeuroZAL временно исчерпан. Попробуйте позже."
           : engineBusy
-            ? "Серверы ИИ Free.ai сейчас перегружены. Попробуйте позже."
-            : "Не удалось получить оценку ИИ. Проверьте настройки Free.ai и попробуйте позже."
+            ? "Серверы NeuroZAL сейчас перегружены. Попробуйте позже."
+            : "Не удалось получить оценку ИИ. Проверьте настройки NeuroZAL и попробуйте позже."
     });
   }
 });
